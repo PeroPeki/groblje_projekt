@@ -1,0 +1,28 @@
+{% load i18n %}
+{# Odjeljak „Obitelj” u vlasničkom dijelu: popis srodnika i forma za novog. HTMX ga zamjenjuje cijelog. #}
+{# Varijable: kod (str), pokojnik (Pokojnik), srodnici (lista Srodnik), forma_srodnika (SrodnikForm) #}
+{# Polja forme (name): vrsta_srodstva, vrsta_osobe (pokojnik | ziva), povezani_pokojnik, #}
+{#                     ime_i_prezime, pristanak_na_prikaz. #}
+{# Obavezno: id="srodnici"; na formi hx-post, hx-target="#srodnici", hx-swap="outerHTML", csrf_token. #}
+<section id="srodnici" class="space-y-4 rounded-lg border p-4">
+  <h2 class="text-xl font-semibold">{% translate "Obitelj" %}</h2>
+  {% if srodnici %}
+    <ul class="space-y-2">
+      {% for srodnik in srodnici %}
+        {% include "vlasnik/_srodnik_redak.html" with prvi=forloop.first zadnji=forloop.last %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "Još nema upisanih srodnika." %}</p>
+  {% endif %}
+
+  <h3 class="font-semibold">{% translate "Dodaj srodnika" %}</h3>
+  <p class="text-base">{% translate "Za živuću osobu prikazujemo samo ime i srodstvo, i to samo ako je ona na to pristala." %}</p>
+  <form method="post" action="{% url 'vlasnik:srodnik_novi' kod=kod pokojnik_id=pokojnik.pk %}"
+        hx-post="{% url 'vlasnik:srodnik_novi' kod=kod pokojnik_id=pokojnik.pk %}"
+        hx-target="#srodnici" hx-swap="outerHTML" class="space-y-3 [&_input:not([type=checkbox],[type=radio])]:block [&_input:not([type=checkbox],[type=radio])]:w-full [&_input:not([type=checkbox],[type=radio])]:rounded-lg [&_input:not([type=checkbox],[type=radio])]:border [&_input:not([type=checkbox],[type=radio])]:p-3 [&_textarea]:block [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:p-3 [&_select]:block [&_select]:w-full [&_select]:rounded-lg [&_select]:border [&_select]:p-3">
+    {% csrf_token %}
+    {% include "aktivacija/_forma_polja.html" with forma=forma_srodnika %}
+    <button class="w-full rounded-lg border px-5 py-3 text-lg" type="submit">{% translate "Dodaj srodnika" %}</button>
+  </form>
+</section>

@@ -1,0 +1,30 @@
+{% load i18n %}
+{# Jedan redak srodnika u vlasničkom dijelu. #}
+{# Varijable: kod (str), srodnik (Srodnik), prvi (bool), zadnji (bool) #}
+{# Obavezno na formama: hx-post, hx-target="#srodnici", hx-swap="outerHTML", csrf_token; name="smjer". #}
+<li class="space-y-2 rounded-lg border p-3">
+  <p>
+    <strong>{{ srodnik.get_vrsta_srodstva_display }}:</strong>
+    {% if srodnik.povezani_pokojnik %}
+      {{ srodnik.povezani_pokojnik }} <span class="text-base">({% translate "ima profil" %})</span>
+    {% else %}
+      {{ srodnik.ime_i_prezime }} <span class="text-base">({% translate "živuća osoba" %})</span>
+    {% endif %}
+  </p>
+  <div class="flex flex-wrap gap-2">
+    <form method="post" action="{% url 'vlasnik:srodnik_pomakni' kod=kod srodnik_id=srodnik.pk %}"
+          hx-post="{% url 'vlasnik:srodnik_pomakni' kod=kod srodnik_id=srodnik.pk %}"
+          hx-target="#srodnici" hx-swap="outerHTML" class="flex gap-2">
+      {% csrf_token %}
+      <button class="rounded-lg border px-4 py-2" type="submit" name="smjer" value="gore" {% if prvi %}disabled{% endif %}>{% translate "Gore" %}</button>
+      <button class="rounded-lg border px-4 py-2" type="submit" name="smjer" value="dolje" {% if zadnji %}disabled{% endif %}>{% translate "Dolje" %}</button>
+    </form>
+    <form method="post" action="{% url 'vlasnik:srodnik_obrisi' kod=kod srodnik_id=srodnik.pk %}"
+          hx-post="{% url 'vlasnik:srodnik_obrisi' kod=kod srodnik_id=srodnik.pk %}"
+          hx-target="#srodnici" hx-swap="outerHTML"
+          hx-confirm="{% translate 'Ukloniti ovog srodnika s profila?' %}">
+      {% csrf_token %}
+      <button class="rounded-lg border px-4 py-2" type="submit">{% translate "Ukloni" %}</button>
+    </form>
+  </div>
+</li>
