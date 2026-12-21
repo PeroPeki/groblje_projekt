@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Forma „Prijavi” (P-34).                                                              #}
+{# Varijable: kod (str), pokojnik (Pokojnik), medij (Medij ili None), poruka (PorukaSjecanja ili None), #}
+{#   forma (PrijavaForm: razlog, opis, email_prijavitelja, mamac web_stranica), url_forme (str) #}
+{# Bez medija i poruke prijavljuje se sam profil. Forma: POST na url_forme, {% csrf_token %}. #}
+{# Polje web_stranica mora ostati skriveno (zamka za robote).                           #}
+
+{% block naslov %}{% translate "Prijava sadržaja" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-6 text-lg">
+  <p><a class="underline" href="{% url 'pristup:profil' kod=kod pokojnik_id=pokojnik.pk %}">{{ pokojnik.ime }} {{ pokojnik.prezime }}</a></p>
+  <h1 class="text-2xl font-semibold">{% translate "Prijava sadržaja" %}</h1>
+  <p>
+    {% if medij %}
+      {% if medij.vrsta == "video" %}{% translate "Prijavljujete video na ovom profilu." %}{% else %}{% translate "Prijavljujete sliku na ovom profilu." %}{% endif %}
+      {% if medij.opis %}({{ medij.opis }}){% endif %}
+    {% elif poruka %}
+      {% blocktranslate with ime=poruka.ime_autora %}Prijavljujete poruku u knjizi sjećanja koju je napisao/la {{ ime }}.{% endblocktranslate %}
+    {% else %}
+      {% translate "Prijavljujete ovaj profil." %}
+    {% endif %}
+  </p>
+  <p class="text-base">{% translate "Prijavu čitamo mi, a ne obitelj. Obitelj ne saznaje tko je prijavio sadržaj. Odgovaramo u roku od 7 dana." %}</p>
+
+  <form class="space-y-4" method="post" action="{{ url_forme }}">
+    {% csrf_token %}
+    {% if forma.non_field_errors %}<div class="font-semibold text-red-800" role="alert">{{ forma.non_field_errors }}</div>{% endif %}
+    {% for polje in forma %}
+      {% if polje.name == "web_stranica" %}
+        <div hidden aria-hidden="true">
+          <label for="{{ polje.id_for_label }}">{% translate "Ne ispunjavajte ovo polje" %}</label>
+          <input type="text" name="{{ polje.html_name }}" id="{{ polje.id_for_label }}" tabindex="-1" autocomplete="off">
+        </div>
+      {% else %}
+        <div class="space-y-1">
+          {% if polje.name == "razlog" %}
+            <fieldset class="space-y-2"><legend class="font-semibold">{{ polje.label }}</legend>{{ polje }}</fieldset>
+          {% else %}
+            <label class="block font-semibold" for="{{ polje.id_for_label }}">{{ polje.label }}</label>
+            {{ polje }}
+          {% endif %}
+          {% if polje.help_text %}<p class="text-base">{{ polje.help_text }}</p>{% endif %}
+          {% for g in polje.errors %}<p class="font-semibold text-red-800" role="alert">{{ g }}</p>{% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    <button class="rounded-lg bg-gray-900 px-5 py-3 text-lg text-white" type="submit">{% translate "Pošalji prijavu" %}</button>
+  </form>
+</div>
+{% endblock %}

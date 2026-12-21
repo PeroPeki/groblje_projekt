@@ -1,0 +1,8 @@
+{% load i18n %}
+{# Link „Prijavi” (P-34). Uključuje se uz profil, sliku, video i poruku u knjizi.       #}
+{# Varijable: kod (str), pokojnik (Pokojnik) iz konteksta profila, i najviše jedno od:   #}
+{#   medij (Medij) za sliku ili video, poruka (PorukaSjecanja) za poruku u knjizi.       #}
+{#   Bez njih se prijavljuje sam profil.                                                 #}
+{# Primjer u galeriji: {% include "javno/_prijavi_link.html" with medij=medij %}          #}
+<a class="text-base underline" rel="nofollow"
+   href="{% url 'knjiga:prijava' kod=kod pokojnik_id=pokojnik.pk %}{% if medij %}?medij={{ medij.pk }}{% elif poruka %}?poruka={{ poruka.pk }}{% endif %}">{% translate "Prijavi" %}</a>

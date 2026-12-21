@@ -24,6 +24,7 @@
       {# "E" daje mjesec u genitivu: 5. studenoga 2020. #}
       <p>{{ pokojnik.datum_rodjenja|date:"j. E Y."|default:"?" }} – {{ pokojnik.datum_smrti|date:"j. E Y."|default:"?" }}</p>
     {% endif %}
+    {% include "javno/_prijavi_link.html" %}
   </header>
 
   {% if pokojnik.biografija %}

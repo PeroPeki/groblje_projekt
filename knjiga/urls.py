@@ -13,4 +13,7 @@ app_name = "knjiga"
 
 urlpatterns = [
     re_path(rf"^g/{KOD}/{POKOJNIK}/knjiga/$", views.nova_poruka, name="nova_poruka"),
+    # ?medij=<id> ili ?poruka=<id>; bez njih prijavljuje se profil.
+    re_path(rf"^g/{KOD}/{POKOJNIK}/prijavi/$", views.prijava, name="prijava"),
+    re_path(rf"^g/{KOD}/{POKOJNIK}/prijavi/poslano/$", views.prijava_poslana, name="prijava_poslana"),
 ]

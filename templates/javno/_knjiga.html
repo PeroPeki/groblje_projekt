@@ -12,6 +12,7 @@
         <li class="space-y-1 rounded-lg border p-4">
           <p>{{ poruka.tekst|linebreaksbr }}</p>
           <p class="text-base">{{ poruka.ime_autora }}, {{ poruka.stvoreno|date:"j. E Y." }}</p>
+          {% include "javno/_prijavi_link.html" with poruka=poruka %}
         </li>
       {% endfor %}
     </ul>

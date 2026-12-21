@@ -84,6 +84,8 @@ Tailwind prati predloške i sam ponovno generira CSS kad promijeniš klasu: samo
 Lokalno se e-mailovi ne šalju, nego se ispisuju u terminal u kojem radi `runserver`.
 Link za prijavu (`/vlasnik/prijava/`) zato kopiraš iz terminala. Za stvarno slanje
 upisuju se `EMAIL_*` varijable iz `.env.example`.
+Prijave sadržaja (gumb „Prijavi”) stižu na adresu iz `PRIJAVE_EMAIL`; bez nje su
+samo u adminu (*Prijave sadržaja*).
 
 ### 5. Probni grob
 
