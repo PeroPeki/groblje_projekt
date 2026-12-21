@@ -17,7 +17,7 @@
         <li class="space-y-2 rounded-lg border p-4">
           <h2 class="text-xl font-semibold">{{ grob.naziv }}</h2>
           {% if grob.poruka_na_cekanju %}
-            <p>{% blocktranslate with broj=grob.poruka_na_cekanju %}Poruke koje čekaju odobrenje: {{ broj }}{% endblocktranslate %}</p>
+            <p><a class="underline" href="{% url 'vlasnik:knjiga' kod=grob.plocica.kod %}">{% blocktranslate with broj=grob.poruka_na_cekanju %}Poruke koje čekaju odobrenje: {{ broj }}{% endblocktranslate %}</a></p>
           {% endif %}
           {% if grob.zahtjeva_na_cekanju %}
             <p><a class="underline" href="{% url 'vlasnik:zahtjevi' kod=grob.plocica.kod %}">{% blocktranslate with broj=grob.zahtjeva_na_cekanju %}Zahtjevi za pristup: {{ broj }}{% endblocktranslate %}</a></p>

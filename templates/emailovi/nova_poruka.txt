@@ -1,0 +1,14 @@
+{% load i18n %}{% autoescape off %}{# Varijable: naziv_groba, pokojnik (str), ime_autora, pocetak_poruke, link. Obični tekst. #}{% translate "Poštovani," %}
+
+{% blocktranslate %}u knjizi sjećanja groba „{{ naziv_groba }}” čeka nova poruka za {{ pokojnik }}.{% endblocktranslate %}
+
+{% translate "Napisao/la:" %} {{ ime_autora }}
+{{ pocetak_poruke|truncatechars:200 }}
+
+{% translate "Poruka će biti vidljiva posjetiteljima tek kad je odobrite:" %}
+{{ link }}
+
+{% translate "Ako u sljedećih sat vremena stigne još poruka, nećemo Vam slati novi e-mail. Sve ih vidite na istoj stranici." %}
+
+{% translate "Vječna spomen" %}
+{% endautoescape %}

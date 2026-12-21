@@ -15,6 +15,7 @@ from sesame.utils import get_user
 
 from jezgra.models import Grob
 from knjiga.models import PorukaSjecanja
+from partneri.views import adresa_nakon_prijave
 from pristup.models import ZahtjevZaPristup
 from pristup.obiteljski_link import adresa_linka, aktivni_link, ponisti_i_napravi_novi
 
@@ -28,7 +29,7 @@ TOKEN = "sesame"  # naziv parametra u linku i skrivenog polja u formi (SESAME_TO
 def prijava(request):
     """Forma s e-mailom. Odgovor je isti postoji li adresa u sustavu ili ne."""
     if request.user.is_authenticated:
-        return redirect("vlasnik:popis")
+        return redirect(adresa_nakon_prijave(request.user))
     forma = PrijavaForm(request.POST or None)
     if request.method == "POST" and forma.is_valid():
         zatrazi_link_za_prijavu(request, forma.cleaned_data["email"])
@@ -54,7 +55,7 @@ def potvrda(request):
         if korisnik is None or korisnik.is_staff or korisnik.is_superuser:
             return render(request, "vlasnik/potvrda.html", {"link_ne_vrijedi": True})
         prijavi(request, korisnik)  # login() mijenja last_login, pa token više ne vrijedi
-        return redirect("vlasnik:popis")
+        return redirect(adresa_nakon_prijave(korisnik))  # korisnik partnera ide na /partner/ (P-38)
 
     token = request.GET.get(TOKEN)
     if not token:

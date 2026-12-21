@@ -1555,7 +1555,7 @@ Upload slika i videa s mobitela izravno u R2, pozadinska obrada i prikaz kroz po
 Poruke uz odobrenje vlasnika i gumb „Prijavi” na svakom sadržaju.
 
 ### P-33 Knjiga sjećanja s odobravanjem
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** posjetitelj s pristupom grobu ostavlja poruku na profilu pokojnika. Poruka je vidljiva tek kad je vlasnik odobri u vlasničkom dijelu, a vlasnik o novoj poruci dobiva e-mail.
 
@@ -1726,7 +1726,7 @@ Udoban admin, izvoz groba, mjesečni izvještaj i pregled za partnera.
 **Procjena:** 4–5 sati.
 
 ### P-38 Pregled za partnera
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** korisnik povezan s partnerom prijavljuje se linkom na e-mail i na `/partner/` vidi broj pločica na zalihi, aktiviranih pločica, aktivacije po mjesecima i mjesečni izvještaj s CSV-om, i to samo za svog partnera.
 

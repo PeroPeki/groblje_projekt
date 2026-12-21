@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Stranica nije pronađena (P-38). Varijable: request_path (str, automatski); exception se NE prikazuje. #}
+{# Isti odgovor za nepostojeće i za tuđe (vlasnik, partner), pa ne smije otkriti ništa o grobu. #}
+
+{% block naslov %}{% translate "Stranica nije pronađena" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-4 text-lg">
+  <h1 class="text-2xl font-semibold">{% translate "Stranica nije pronađena" %}</h1>
+  <p>{% translate "Ova stranica ne postoji ili joj nemate pristup." %}</p>
+  <p>{% translate "Ako ste skenirali QR kod s groba, provjerite kratki kod ispod njega." %}</p>
+  <p><a class="underline" href="/">{% translate "Početna stranica" %}</a></p>
+</div>
+{% endblock %}

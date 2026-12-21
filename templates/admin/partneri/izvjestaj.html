@@ -1,0 +1,47 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{# Mjesečni izvještaj u adminu (P-37). Samo osoblje.                                   #}
+{# Varijable: forma (IzvjestajForm: partner, godina, mjesec), url_csv (str),             #}
+{#   izvjestaj (partneri.izvjestaji.MjesecniIzvjestaj ili None): partner, godina, mjesec, #}
+{#   broj, ukupno, postotak, udio_partnera, nama, dodatni_pokojnici, pocetak,             #}
+{#   aktivirane (lista Plocica sa serija i grob)                                         #}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% translate "Početna" %}</a> &rsaquo; {{ title }}</div>
+{% endblock %}
+
+{% block content %}
+<form method="get">
+  <table>{{ forma.as_table }}</table>
+  <p><button type="submit">{% translate "Prikaži" %}</button></p>
+</form>
+
+{% if izvjestaj %}
+  <h2>{{ izvjestaj.partner.naziv }}: {{ izvjestaj.pocetak|date:"F Y." }}</h2>
+  <table>
+    <tr><th>{% translate "Aktivirane pločice" %}</th><td>{{ izvjestaj.broj }}</td></tr>
+    <tr><th>{% translate "Ukupno" %}</th><td>{{ izvjestaj.ukupno }} €</td></tr>
+    <tr><th>{% translate "Postotak partnera" %}</th><td>{{ izvjestaj.postotak }} %</td></tr>
+    <tr><th>{% translate "Udio partnera" %}</th><td>{{ izvjestaj.udio_partnera }} €</td></tr>
+    <tr><th>{% translate "Naš dio" %}</th><td>{{ izvjestaj.nama }} €</td></tr>
+    <tr><th>{% translate "Dodatni pokojnici u postojećim grobovima" %}</th><td>{{ izvjestaj.dodatni_pokojnici }}</td></tr>
+  </table>
+  <p><a href="{{ url_csv }}">{% translate "Preuzmi CSV" %}</a></p>
+  <table>
+    <thead><tr>
+      <th>{% translate "Kod pločice" %}</th><th>{% translate "Serija" %}</th><th>{% translate "Datum aktivacije" %}</th>
+      <th>{% translate "Naziv groba" %}</th><th>{% translate "Oznaka grobnog mjesta" %}</th><th>{% translate "Cijena" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for plocica in izvjestaj.aktivirane %}
+        <tr>
+          <td>{{ plocica.kod }}</td><td>{{ plocica.serija.oznaka }}</td><td>{{ plocica.aktivirana_u|date:"j. n. Y. H:i" }}</td>
+          <td>{{ plocica.grob.naziv }}</td><td>{{ plocica.grob.oznaka_grobnog_mjesta }}</td><td>{{ plocica.serija.maloprodajna_cijena }} €</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">{% translate "U ovom mjesecu nema aktivacija." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endblock %}

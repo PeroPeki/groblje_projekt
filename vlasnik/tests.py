@@ -224,6 +224,9 @@ class VlasnickiDioBaza(TestCase):
         cls.borisov_zahtjev = ZahtjevZaPristup.objects.create(
             grob=cls.borisov_grob, ime="Rođak Primjerić", email="rodjak@example.com"
         )
+        cls.borisova_poruka = PorukaSjecanja.objects.create(
+            pokojnik=cls.borisov_pokojnik, ime_autora="Susjed", tekst="Počivao u miru."
+        )
 
     def setUp(self):
         self.client.force_login(self.ana)
@@ -247,6 +250,8 @@ class DozvoleTest(VlasnickiDioBaza):
         s = srodnik.pk if srodnik else 999999
         zahtjev = ZahtjevZaPristup.objects.filter(grob__plocica__kod=kod).first()
         z = zahtjev.pk if zahtjev else 999999
+        poruka = PorukaSjecanja.objects.filter(pokojnik__grob__plocica__kod=kod).first()
+        m = poruka.pk if poruka else 999999
         novi_pokojnik = {"ime": "Uljez", "prezime": "Uljezić"}
         zivuci = {"vrsta_srodstva": "sin", "vrsta_osobe": "ziva", "ime_i_prezime": "Uljez", "pristanak_na_prikaz": "on"}
         return [
@@ -274,6 +279,10 @@ class DozvoleTest(VlasnickiDioBaza):
             ("get", f"/vlasnik/{kod}/zahtjevi/", {}),
             ("post", f"/vlasnik/{kod}/zahtjevi/{z}/odobri/", {}),
             ("post", f"/vlasnik/{kod}/zahtjevi/{z}/odbij/", {}),
+            ("get", f"/vlasnik/{kod}/knjiga/", {}),
+            ("post", f"/vlasnik/{kod}/knjiga/{m}/odobri/", {}),
+            ("post", f"/vlasnik/{kod}/knjiga/{m}/odbij/", {}),
+            ("post", f"/vlasnik/{kod}/knjiga/{m}/ukloni/", {}),
         ]
 
     def test_popis_pokriva_sve_vlasnicke_urlove(self):
@@ -292,6 +301,7 @@ class DozvoleTest(VlasnickiDioBaza):
             list(Pokojnik.objects.filter(grob=self.borisov_grob).values()),
             list(Srodnik.objects.filter(pokojnik__grob=self.borisov_grob).values()),
             list(ZahtjevZaPristup.objects.filter(grob=self.borisov_grob).values()),
+            list(PorukaSjecanja.objects.filter(pokojnik__grob=self.borisov_grob).values()),
             list(self.borisov_grob.obiteljski_linkovi.values()),
         )
 

@@ -194,3 +194,14 @@ groba (`pristup.obiteljski_link.aktivni_link`). Poništavanje
 odmah stvara novi. Token (`secrets.token_urlsafe(32)`, 43 znaka) traži se po
 jedinstvenom polju, uvijek zajedno s grobom iz adrese. Kolačić pristupa sadrži ID
 linka, a ne token, pa poništeni link odmah odjavljuje uređaje koji su njime ušli.
+
+## Mjesečni izvještaj (P-37)
+
+`partneri/izvjestaji.py` računa izvještaj iz postojećih modela, bez novih tablica
+(`partneri.MjesecniIzvjestaj` je proxy model bez tablice, samo za stavku u adminu).
+Pločica pripada partneru preko `Grob.partner`. Mjesec se računa u zoni
+`Europe/Zagreb`, cijena je `SerijaPlocica.maloprodajna_cijena` (OP-3), a udio partnera
+je `ukupno × postotak_provizije / 100`, zaokruženo na cent (`ROUND_HALF_UP`).
+Dodatni pokojnik (OP-2) je pokojnik stvoren u tom mjesecu u grobu koji već ima
+pokojnika s manjim ID-em.
+

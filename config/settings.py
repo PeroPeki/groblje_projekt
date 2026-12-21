@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "knjiga",
     "vlasnik",
     "aktivacija",
+    "partneri",
 ]
 
 MIDDLEWARE = [
@@ -158,6 +159,11 @@ OGRANICENJA_POKUSAJA = {
     "prijava": {"po_ip": (3, 15), "po_cilju": (3, 15), "po_ip_ukupno": (10, 15)},
     # Zahtjevi za pristup: 3 s iste IP adrese za isti grob i 20 po grobu u 24 sata (P-24).
     "zahtjev": {"po_ip": (3, 24 * 60), "po_cilju": (20, 24 * 60)},
+    # Poruke u knjizi sjećanja (P-33): ovdje se broji svaka poslana poruka, ne neuspjeh.
+    # S jedne IP adrese najviše 5 na sat (za sve grobove zajedno), za jedan grob 30 na sat.
+    "poruka": {"po_ip": (5, 60), "po_cilju": (30, 60), "po_ip_ukupno": (5, 60)},
+    # Prijave sadržaja (P-34): iste granice kao za poruke.
+    "prijava_sadrzaja": {"po_ip": (5, 60), "po_cilju": (30, 60), "po_ip_ukupno": (5, 60)},
 }
 
 # Na hostingu je aplikacija iza posrednika (proxyja), pa se IP adresa posjetitelja
@@ -192,6 +198,8 @@ VLASNIK_PRIJAVA_SEKUNDI = 30 * 24 * 3600
 # a s njim se šalju preko SMTP poslužitelja (hosting, P-42).
 
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Vječna spomen <noreply@localhost>")
+# Kamo stižu prijave sadržaja (gumb „Prijavi”, P-34). Bez adrese prijava ostaje samo u adminu.
+PRIJAVE_EMAIL = env("PRIJAVE_EMAIL", default="")
 
 if env("EMAIL_HOST", default=""):
     MAILERS = {
