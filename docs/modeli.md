@@ -44,6 +44,8 @@ erDiagram
     string lozinka_hash
     int verzija_pristupa
     bool javni_prikaz
+    text napomena
+    datetime zadnja_obavijest_poruka
   }
   Pokojnik {
     string ime

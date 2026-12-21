@@ -142,6 +142,18 @@ class Grob(models.Model):
         help_text=_("Povećava se pri promjeni lozinke, pa zapamćeni uređaji gube pristup (P-12)."),
     )
     javni_prikaz = models.BooleanField(_("javni prikaz"), default=False)
+    napomena = models.TextField(
+        _("napomena"),
+        blank=True,
+        help_text=_("Samo za administratore, npr. tko je potvrdio promjenu kontakta (P-35)."),
+    )
+    zadnja_obavijest_poruka = models.DateTimeField(
+        _("zadnja obavijest o poruci"),
+        null=True,
+        blank=True,
+        editable=False,
+        help_text=_("Vlasnik dobiva najviše jedan e-mail na sat o novim porukama (P-33)."),
+    )
     stvoreno = models.DateTimeField(_("stvoreno"), auto_now_add=True)
     promijenjeno = models.DateTimeField(_("promijenjeno"), auto_now=True)
 

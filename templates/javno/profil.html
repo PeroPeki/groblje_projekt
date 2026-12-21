@@ -51,19 +51,8 @@
     </section>
   {% endif %}
 
-  <section>
-    <h2 class="text-xl font-semibold">{% translate "Slike" %}</h2>
-    <p>{% translate "Slike još nisu dodane." %}</p>
-  </section>
-
-  <section>
-    <h2 class="text-xl font-semibold">{% translate "Video" %}</h2>
-    <p>{% translate "Video još nije dodan." %}</p>
-  </section>
-
-  <section>
-    <h2 class="text-xl font-semibold">{% translate "Knjiga sjećanja" %}</h2>
-    <p>{% translate "Još nema poruka." %}</p>
-  </section>
+  {% include "javno/_galerija.html" %}
+  {% include "javno/_video.html" %}
+  {% include "javno/_knjiga.html" %}
 </div>
 {% endblock %}
