@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 
 from aktivacija.forms import PokojnikForm
 from jezgra.models import Pokojnik, Srodnik
+from jezgra.tekst import jedan_red
 
 from .dozvole import vlasnik_groba
 
@@ -88,9 +89,23 @@ class SrodnikForm(forms.Form):
             .select_related("grob")
             .order_by("grob__naziv", "redoslijed", "id")
         )
-        polje.label_from_instance = lambda p: (
-            str(p) if p.grob_id == pokojnik.grob_id else f"{p} ({p.grob.naziv})"
-        )
+        polje.choices = self._izbor_po_grobovima(polje.queryset, pokojnik.grob_id)
+
+    @staticmethod
+    def _izbor_po_grobovima(pokojnici, grob_id):
+        """Padajući izbornik grupiran po grobovima: prvo ovaj grob, zatim ostali grobovi
+        istog kontakta za prijavu. Valjanost odabira i dalje provjerava queryset polja."""
+        grupe = {}
+        for p in pokojnici:
+            grupe.setdefault(p.grob, []).append((p.pk, str(p)))
+        izbor = [("", "---------")]
+        for grob, clanovi in sorted(grupe.items(), key=lambda g: g[0].pk != grob_id):
+            if grob.pk == grob_id:
+                naslov = _("U ovom grobu")
+            else:
+                naslov = _("Grob „%(naziv)s”") % {"naziv": grob.naziv}
+            izbor.append((naslov, clanovi))
+        return izbor
 
     def clean(self):
         podaci = super().clean()
@@ -105,7 +120,8 @@ class SrodnikForm(forms.Form):
             podaci["pristanak_na_prikaz"] = False
         elif vrsta_osobe == self.ZIVA:
             podaci["povezani_pokojnik"] = None
-            if not podaci.get("ime_i_prezime", "").strip():
+            podaci["ime_i_prezime"] = jedan_red(podaci.get("ime_i_prezime", ""))
+            if not podaci["ime_i_prezime"]:
                 self.add_error("ime_i_prezime", _("Upišite ime i prezime."))
             if not podaci.get("pristanak_na_prikaz"):
                 # Bez pristanka ime živuće osobe ne smije na profil (odluka 3a, GDPR).
@@ -121,7 +137,7 @@ class SrodnikForm(forms.Form):
             pokojnik=self.pokojnik,
             vrsta_srodstva=podaci["vrsta_srodstva"],
             povezani_pokojnik=podaci["povezani_pokojnik"],
-            ime_i_prezime=podaci["ime_i_prezime"].strip(),
+            ime_i_prezime=podaci["ime_i_prezime"],
             pristanak_na_prikaz=podaci["pristanak_na_prikaz"],
             redoslijed=_sljedeci_redoslijed(self.pokojnik.srodnici),
         )
@@ -183,8 +199,9 @@ def pokojnik_obrisi(request, grob, pokojnik_id):
     pokojnik = _pokojnik(grob, pokojnik_id)
     greska = None
     if request.method == "POST":
-        upisano = " ".join(request.POST.get("potvrda_ime", "").split()).casefold()
-        if upisano == str(pokojnik).casefold():
+        # Usporedba bez obzira na velika slova i višak razmaka (i u spremljenom imenu).
+        upisano = jedan_red(request.POST.get("potvrda_ime", "")).casefold()
+        if upisano == jedan_red(str(pokojnik)).casefold():
             ime = str(pokojnik)
             pokojnik.delete()
             messages.success(request, _("Profil „%(ime)s” je obrisan.") % {"ime": ime})

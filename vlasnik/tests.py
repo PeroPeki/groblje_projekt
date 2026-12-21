@@ -183,7 +183,7 @@ class PrijavaLinkomTest(TestCase):
 
 # --- Vlasnički dio groba (od P-21) ------------------------------------------
 
-from jezgra.models import Grob, Partner, Plocica, Pokojnik, SerijaPlocica  # noqa: E402
+from jezgra.models import Grob, Partner, Plocica, Pokojnik, SerijaPlocica, Srodnik  # noqa: E402
 from knjiga.models import PorukaSjecanja  # noqa: E402
 from pristup.models import ZahtjevZaPristup  # noqa: E402
 
@@ -217,6 +217,10 @@ class VlasnickiDioBaza(TestCase):
         cls.grob = napravi_grob("K7M4QX", cls.ana)
         cls.pokojnik = Pokojnik.objects.create(grob=cls.grob, ime="Marija", prezime="Probić")
         cls.borisov_grob = napravi_grob("AB2CD3", cls.boris, naziv="Obitelj Primjerić")
+        cls.borisov_pokojnik = Pokojnik.objects.create(grob=cls.borisov_grob, ime="Ivan", prezime="Primjerić")
+        cls.borisov_srodnik = Srodnik.objects.create(
+            pokojnik=cls.borisov_pokojnik, vrsta_srodstva="sin", ime_i_prezime="Luka Primjerić", pristanak_na_prikaz=True
+        )
 
     def setUp(self):
         self.client.force_login(self.ana)
@@ -229,7 +233,29 @@ class DozvoleTest(VlasnickiDioBaza):
     """
 
     def vlasnicki_urlovi(self, kod):
+        """(metoda, adresa, podaci) za svaki URL pod /vlasnik/<KOD>/.
+
+        Pokojnik i srodnik uzimaju se iz groba s tim kodom, da test provjerava
+        baš dozvolu za grob, a ne nepostojeći ID.
+        """
+        pokojnik = Pokojnik.objects.filter(grob__plocica__kod=kod).first()
+        srodnik = Srodnik.objects.filter(pokojnik__grob__plocica__kod=kod).first()
+        p = pokojnik.pk if pokojnik else 999999
+        s = srodnik.pk if srodnik else 999999
+        novi_pokojnik = {"ime": "Uljez", "prezime": "Uljezić"}
+        zivuci = {"vrsta_srodstva": "sin", "vrsta_osobe": "ziva", "ime_i_prezime": "Uljez", "pristanak_na_prikaz": "on"}
         return [
+            ("get", f"/vlasnik/{kod}/", {}),
+            ("get", f"/vlasnik/{kod}/pokojnik/novi/", {}),
+            ("post", f"/vlasnik/{kod}/pokojnik/novi/", novi_pokojnik),
+            ("get", f"/vlasnik/{kod}/pokojnik/{p}/", {}),
+            ("post", f"/vlasnik/{kod}/pokojnik/{p}/", novi_pokojnik),
+            ("get", f"/vlasnik/{kod}/pokojnik/{p}/obrisi/", {}),
+            ("post", f"/vlasnik/{kod}/pokojnik/{p}/obrisi/", {"potvrda_ime": str(pokojnik or "")}),
+            ("post", f"/vlasnik/{kod}/pokojnik/{p}/pomakni/", {"smjer": "dolje"}),
+            ("post", f"/vlasnik/{kod}/pokojnik/{p}/srodnik/novi/", zivuci),
+            ("post", f"/vlasnik/{kod}/srodnik/{s}/obrisi/", {}),
+            ("post", f"/vlasnik/{kod}/srodnik/{s}/pomakni/", {"smjer": "gore"}),
             ("get", f"/vlasnik/{kod}/postavke/", {}),
             ("post", f"/vlasnik/{kod}/postavke/naziv/", {"naziv": "Uljez"}),
             (
@@ -242,18 +268,29 @@ class DozvoleTest(VlasnickiDioBaza):
         ]
 
     def test_popis_pokriva_sve_vlasnicke_urlove(self):
+        from django.urls import resolve
+
         from vlasnik.urls import urlpatterns
 
-        pod_kodom = [u for u in urlpatterns if "kod" in u.pattern.regex.groupindex]
-        self.assertEqual(len(pod_kodom), len(self.vlasnicki_urlovi("K7M4QX")))
+        pod_kodom = {u.name for u in urlpatterns if "kod" in u.pattern.regex.groupindex}
+        na_popisu = {resolve(adresa).url_name for _, adresa, _ in self.vlasnicki_urlovi("K7M4QX")}
+        self.assertEqual(pod_kodom, na_popisu)
+
+    def snimka_borisova_groba(self):
+        """Sve što bi uljez mogao promijeniti na Borisovu grobu."""
+        return (
+            Grob.objects.filter(pk=self.borisov_grob.pk).values().get(),
+            list(Pokojnik.objects.filter(grob=self.borisov_grob).values()),
+            list(Srodnik.objects.filter(pokojnik__grob=self.borisov_grob).values()),
+        )
 
     def test_drugi_korisnik_na_svakom_urlu_dobiva_404_i_nista_ne_mijenja(self):
-        prije = Grob.objects.filter(pk=self.borisov_grob.pk).values().get()
+        prije = self.snimka_borisova_groba()
         for metoda, adresa, podaci in self.vlasnicki_urlovi("AB2CD3"):
-            with self.subTest(adresa=adresa):
+            with self.subTest(adresa=adresa, metoda=metoda):
                 odgovor = getattr(self.client, metoda)(adresa, podaci)
                 self.assertEqual(odgovor.status_code, 404)
-        self.assertEqual(Grob.objects.filter(pk=self.borisov_grob.pk).values().get(), prije)
+        self.assertEqual(self.snimka_borisova_groba(), prije)
 
     def test_nepostojeci_grob_izgleda_isto_kao_tudji(self):
         for metoda, adresa, podaci in self.vlasnicki_urlovi("ZZZZZ9"):
@@ -277,8 +314,10 @@ class DozvoleTest(VlasnickiDioBaza):
         self.assertEqual(self.client.get("/vlasnik/AB2CD3/postavke/").status_code, 200)
 
     def test_radnje_koje_mijenjaju_podatke_ne_rade_get_zahtjevom(self):
-        for metoda, adresa, _ in self.vlasnicki_urlovi("K7M4QX"):
-            if metoda == "post":
+        urlovi = self.vlasnicki_urlovi("K7M4QX")
+        stranice = {adresa for metoda, adresa, _ in urlovi if metoda == "get"}
+        for metoda, adresa, _ in urlovi:
+            if metoda == "post" and adresa not in stranice:
                 with self.subTest(adresa=adresa):
                     self.assertEqual(self.client.get(adresa).status_code, 405)
 
