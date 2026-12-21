@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     # vanjski paketi
     "django_tailwind_cli",
     "django_htmx",
+    "django_q",
     # naše aplikacije
     "korisnici",
     "jezgra",
@@ -189,6 +190,26 @@ MEDIJI_MAX_VIDEO_SEKUNDI = 5 * 60
 MEDIJI_MAX_VIDEO_BAJTOVA = 1024**3
 MEDIJI_MAX_SLIKA_BAJTOVA = 30 * 1024**2  # tehnička odluka: dovoljno za HEIC/JPEG s mobitela
 MEDIJI_MAX_STRANICA_SLIKE_PX = 2048
+
+
+# Pozadinski zadaci (P-27): django-q2 s redom čekanja u PostgreSQL-u, bez Redisa.
+# Lokalno se radni proces pokreće naredbom `python manage.py qcluster`.
+
+Q_CLUSTER = {
+    "name": "vjecnaspomen",
+    "orm": "default",
+    "workers": 1,  # ffmpeg je zahtjevan: jedan posao odjednom
+    "timeout": 1800,  # 30 minuta za najdulji video
+    "retry": 2000,  # mora biti veće od timeouta, inače se dugi zadatak pokrene dvaput
+    "max_attempts": 2,
+    "catch_up": False,  # nakon pauze raspored ne nadoknađuje propuštena pokretanja
+}
+if "test" in sys.argv[1:2]:
+    Q_CLUSTER["sync"] = True  # u testovima se zadatak izvrši odmah, bez qclustera
+
+# Putanje do ffmpeg i ffprobe (P-30). Zadano se traže u PATH-u.
+FFMPEG = env("FFMPEG", default="ffmpeg")
+FFPROBE = env("FFPROBE", default="ffprobe")
 
 
 # Ograničenje pogrešnih pokušaja (odluka 5, pristup/ogranicenja.py).

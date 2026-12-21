@@ -5,6 +5,8 @@ click==8.5.0
 django-click==2.5.0
 django-environ==0.14.0
 django-htmx==1.29.0
+django-picklefield==3.4.0
+django-q2==1.11.1
 django-sesame==3.2.5
 django-storages==1.14.6
 django-tailwind-cli==4.8.2
