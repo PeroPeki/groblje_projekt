@@ -1,5 +1,22 @@
 {% load i18n %}
-<section>
+{# Knjiga sjećanja na profilu (P-33). Uključuje je javno/profil.html.                  #}
+{# Varijable: kod (str), pokojnik (Pokojnik), knjiga (rječnik):                        #}
+{#   knjiga.poruke (odobrene i neskrivene poruke, od najnovije; filtrirano u pogledu)   #}
+{#   knjiga.forma (PorukaForm: ime_autora, tekst, mamac web_stranica)                    #}
+{# Tekst poruke ide kroz |linebreaksbr i zadano escapiranje, NIKAD kroz |safe.          #}
+<section class="space-y-4" id="knjiga">
   <h2 class="text-xl font-semibold">{% translate "Knjiga sjećanja" %}</h2>
-  <p>{% translate "Još nema poruka." %}</p>
+  {% if knjiga.poruke %}
+    <ul class="space-y-3">
+      {% for poruka in knjiga.poruke %}
+        <li class="space-y-1 rounded-lg border p-4">
+          <p>{{ poruka.tekst|linebreaksbr }}</p>
+          <p class="text-base">{{ poruka.ime_autora }}, {{ poruka.stvoreno|date:"j. E Y." }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "Još nema poruka." %}</p>
+  {% endif %}
+  {% include "javno/_knjiga_forma.html" with forma=knjiga.forma poslano=False greska=None %}
 </section>

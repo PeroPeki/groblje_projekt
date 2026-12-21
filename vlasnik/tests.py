@@ -239,6 +239,10 @@ class DozvoleTest(VlasnickiDioBaza):
             ),
             ("post", f"/vlasnik/{kod}/postavke/odjavi-uredjaje/", {}),
             ("post", f"/vlasnik/{kod}/postavke/javni-prikaz/", {"javni_prikaz": "da", "potvrda": "da"}),
+            ("get", f"/vlasnik/{kod}/knjiga/", {}),
+            ("post", f"/vlasnik/{kod}/knjiga/1/odobri/", {}),
+            ("post", f"/vlasnik/{kod}/knjiga/1/odbij/", {}),
+            ("post", f"/vlasnik/{kod}/knjiga/1/ukloni/", {}),
         ]
 
     def test_popis_pokriva_sve_vlasnicke_urlove(self):

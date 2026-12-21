@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Slanje poruke bez HTMX-a (P-33): isti dio kao na profilu i link natrag na profil.   #}
+{# Varijable: kod (str), pokojnik (Pokojnik), forma (PorukaForm ili None), poslano (bool), greska (str ili None) #}
+
+{% block naslov %}{% translate "Knjiga sjećanja" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-6 text-lg">
+  <p><a class="underline" href="{% url 'pristup:profil' kod=kod pokojnik_id=pokojnik.pk %}">{{ pokojnik.ime }} {{ pokojnik.prezime }}</a></p>
+  {% include "javno/_knjiga_forma.html" %}
+</div>
+{% endblock %}

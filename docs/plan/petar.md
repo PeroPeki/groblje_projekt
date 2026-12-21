@@ -1555,7 +1555,7 @@ Upload slika i videa s mobitela izravno u R2, pozadinska obrada i prikaz kroz po
 Poruke uz odobrenje vlasnika i gumb „Prijavi” na svakom sadržaju.
 
 ### P-33 Knjiga sjećanja s odobravanjem
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** posjetitelj s pristupom grobu ostavlja poruku na profilu pokojnika. Poruka je vidljiva tek kad je vlasnik odobri u vlasničkom dijelu, a vlasnik o novoj poruci dobiva e-mail.
 

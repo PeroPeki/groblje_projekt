@@ -561,7 +561,8 @@ class ProfilTest(TestCase):
             self.assertNotContains(odgovor, nema)
 
     def test_profil_ima_stalan_broj_upita(self):
-        with self.assertNumQueries(4):  # grob, pokojnik, srodnici (s povezanima), broj pokojnika
+        # grob, pokojnik, srodnici (s povezanima), broj pokojnika, poruke u knjizi (P-33)
+        with self.assertNumQueries(5):
             self.profil(self.marija)
 
 

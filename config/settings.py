@@ -156,6 +156,9 @@ OGRANICENJA_POKUSAJA = {
     # Linkovi za prijavu: najviše 3 za isti e-mail u 15 minuta (P-17).
     # S jedne IP adrese najviše 10 zahtjeva u 15 minuta, na koje god adrese.
     "prijava": {"po_ip": (3, 15), "po_cilju": (3, 15), "po_ip_ukupno": (10, 15)},
+    # Poruke u knjizi sjećanja (P-33): ovdje se broji svaka poslana poruka, ne neuspjeh.
+    # S jedne IP adrese najviše 5 na sat (za sve grobove zajedno), za jedan grob 30 na sat.
+    "poruka": {"po_ip": (5, 60), "po_cilju": (30, 60), "po_ip_ukupno": (5, 60)},
 }
 
 # Na hostingu je aplikacija iza posrednika (proxyja), pa se IP adresa posjetitelja

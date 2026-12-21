@@ -1,0 +1,37 @@
+{% load i18n %}
+{# Forma „Ostavite poruku” (P-33). HTMX dio: odgovor na slanje zamjenjuje #knjiga-forma. #}
+{# Varijable: kod (str), pokojnik (Pokojnik), forma (PorukaForm ili None),              #}
+{#   poslano (bool), greska (str ili None, npr. previše poruka)                          #}
+{# Obavezno: id="knjiga-forma", hx-post, hx-target, hx-swap, {% csrf_token %},           #}
+{#   name="ime_autora", name="tekst" i skriveno polje-mamac name="web_stranica".         #}
+<div id="knjiga-forma" class="space-y-3">
+  {% if poslano %}
+    <p class="rounded-lg border p-4 font-semibold" role="status">{% translate "Hvala. Poruka će biti vidljiva kad je obitelj odobri." %}</p>
+  {% else %}
+    <h3 class="text-lg font-semibold">{% translate "Ostavite poruku" %}</h3>
+    {% if greska %}<p class="font-semibold text-red-800" role="alert">{{ greska }}</p>{% endif %}
+    <form class="space-y-3" method="post"
+          action="{% url 'knjiga:nova_poruka' kod=kod pokojnik_id=pokojnik.pk %}"
+          hx-post="{% url 'knjiga:nova_poruka' kod=kod pokojnik_id=pokojnik.pk %}"
+          hx-target="#knjiga-forma" hx-swap="outerHTML">
+      {% csrf_token %}
+      {% for polje in forma %}
+        {% if polje.name == "web_stranica" %}
+          {# Mamac za robote: ljudi ga ne vide i ne ispunjavaju. #}
+          <div hidden aria-hidden="true">
+            <label for="{{ polje.id_for_label }}">{% translate "Ne ispunjavajte ovo polje" %}</label>
+            <input type="text" name="{{ polje.html_name }}" id="{{ polje.id_for_label }}" tabindex="-1" autocomplete="off">
+          </div>
+        {% else %}
+          <div class="space-y-1">
+            <label class="block font-semibold" for="{{ polje.id_for_label }}">{{ polje.label }}</label>
+            {{ polje }}
+            {% for g in polje.errors %}<p class="font-semibold text-red-800" role="alert">{{ g }}</p>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <p class="text-base">{% translate "Poruku će obitelj pročitati prije nego što postane vidljiva drugima." %}</p>
+      <button class="rounded-lg bg-gray-900 px-5 py-3 text-lg text-white" type="submit">{% translate "Pošalji poruku" %}</button>
+    </form>
+  {% endif %}
+</div>

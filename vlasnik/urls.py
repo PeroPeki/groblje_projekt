@@ -1,5 +1,6 @@
 from django.urls import path, re_path
 
+from knjiga import vlasnik as knjiga
 from pristup.urls import KOD
 
 from . import pokojnici, views
@@ -8,6 +9,7 @@ app_name = "vlasnik"
 
 ID = r"(?P<pokojnik_id>[0-9]{1,9})"
 SRODNIK = r"(?P<srodnik_id>[0-9]{1,9})"
+PORUKA = r"(?P<poruka_id>[0-9]{1,9})"
 
 urlpatterns = [
     path("", views.popis, name="popis"),
@@ -30,4 +32,8 @@ urlpatterns = [
     re_path(rf"^{KOD}/postavke/lozinka/$", views.postavke_lozinka, name="postavke_lozinka"),
     re_path(rf"^{KOD}/postavke/odjavi-uredjaje/$", views.odjavi_uredjaje, name="odjavi_uredjaje"),
     re_path(rf"^{KOD}/postavke/javni-prikaz/$", views.javni_prikaz, name="javni_prikaz"),
+    re_path(rf"^{KOD}/knjiga/$", knjiga.knjiga, name="knjiga"),
+    re_path(rf"^{KOD}/knjiga/{PORUKA}/odobri/$", knjiga.poruka_odobri, name="poruka_odobri"),
+    re_path(rf"^{KOD}/knjiga/{PORUKA}/odbij/$", knjiga.poruka_odbij, name="poruka_odbij"),
+    re_path(rf"^{KOD}/knjiga/{PORUKA}/ukloni/$", knjiga.poruka_ukloni, name="poruka_ukloni"),
 ]

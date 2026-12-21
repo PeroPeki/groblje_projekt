@@ -8,6 +8,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from aktivacija.views import ekran_unosa_koda
 from jezgra.models import Grob, Plocica
+from knjiga.prikaz import podaci_za_knjigu
 
 from .forms import LozinkaForm
 from .kolacici import dodijeli_pristup, ima_pristup
@@ -121,5 +122,6 @@ def profil(request, kod, pokojnik_id):
         # Kad je pokojnik jedini, stranica groba samo vraća na ovaj profil,
         # pa link „natrag na grob” nema smisla.
         "ima_popis_pokojnika": grob.pokojnici.count() > 1,
+        "knjiga": podaci_za_knjigu(pokojnik),  # odobrene poruke i forma (P-33)
     }
     return render(request, "javno/profil.html", kontekst)

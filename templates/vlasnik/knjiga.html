@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Vlasnički pregled knjige sjećanja (P-33).                                           #}
+{# Varijable: grob (Grob), kod (str), na_cekanju (poruke na čekanju, od najstarije),    #}
+{#   odobrene (odobrene poruke, od najnovije), vise_pokojnika (bool: uz poruku piše kome je) #}
+{# Poruke koje smo sakrili nakon prijave ne dolaze do predloška. Vlasnik ne vidi prijave. #}
+
+{% block naslov %}{% translate "Knjiga sjećanja" %}: {{ grob.naziv }}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-6 text-lg">
+  <p><a class="underline" href="{% url 'vlasnik:grob' kod=kod %}">{{ grob.naziv }}</a></p>
+  <h1 class="text-2xl font-semibold">{% translate "Knjiga sjećanja" %}</h1>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-semibold">{% translate "Čekaju Vaše odobrenje" %}</h2>
+    {% if na_cekanju %}
+      <ul class="space-y-3">
+        {% for poruka in na_cekanju %}{% include "vlasnik/_poruka_redak.html" %}{% endfor %}
+      </ul>
+    {% else %}
+      <p>{% translate "Nema novih poruka." %}</p>
+    {% endif %}
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-semibold">{% translate "Objavljene poruke" %}</h2>
+    {% if odobrene %}
+      <ul class="space-y-3">
+        {% for poruka in odobrene %}{% include "vlasnik/_poruka_redak.html" %}{% endfor %}
+      </ul>
+    {% else %}
+      <p>{% translate "Još nema objavljenih poruka." %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

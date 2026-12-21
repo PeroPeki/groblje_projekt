@@ -1,0 +1,32 @@
+{% load i18n %}
+{# Jedna poruka u vlasničkoj knjizi sjećanja (P-33). HTMX dio: gumbi zamjenjuju cijeli redak. #}
+{# Varijable: poruka (PorukaSjecanja), kod (str), vise_pokojnika (bool)                  #}
+{# Obavezno: id="poruka-<pk>"; forme s hx-post, hx-target="#poruka-<pk>", hx-swap="outerHTML" i {% csrf_token %}. #}
+<li class="space-y-2 rounded-lg border p-4" id="poruka-{{ poruka.pk }}">
+  {% if vise_pokojnika %}<p class="text-base">{{ poruka.pokojnik.ime }} {{ poruka.pokojnik.prezime }}</p>{% endif %}
+  <p>{{ poruka.tekst|linebreaksbr }}</p>
+  <p class="text-base">{{ poruka.ime_autora }}, {{ poruka.stvoreno|date:"j. E Y. H:i" }}</p>
+  {% if poruka.status == "na_cekanju" %}
+    <div class="flex gap-3">
+      <form method="post" action="{% url 'vlasnik:poruka_odobri' kod=kod poruka_id=poruka.pk %}"
+            hx-post="{% url 'vlasnik:poruka_odobri' kod=kod poruka_id=poruka.pk %}" hx-target="#poruka-{{ poruka.pk }}" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button class="rounded-lg bg-gray-900 px-5 py-3 text-white" type="submit">{% translate "Odobri" %}</button>
+      </form>
+      <form method="post" action="{% url 'vlasnik:poruka_odbij' kod=kod poruka_id=poruka.pk %}"
+            hx-post="{% url 'vlasnik:poruka_odbij' kod=kod poruka_id=poruka.pk %}" hx-target="#poruka-{{ poruka.pk }}" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button class="rounded-lg border px-5 py-3" type="submit">{% translate "Odbij" %}</button>
+      </form>
+    </div>
+  {% elif poruka.status == "odobrena" %}
+    <p class="text-base font-semibold" role="status">{% translate "Objavljeno na profilu." %}</p>
+    <form method="post" action="{% url 'vlasnik:poruka_ukloni' kod=kod poruka_id=poruka.pk %}"
+          hx-post="{% url 'vlasnik:poruka_ukloni' kod=kod poruka_id=poruka.pk %}" hx-target="#poruka-{{ poruka.pk }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <button class="rounded-lg border px-5 py-3" type="submit">{% translate "Ukloni" %}</button>
+    </form>
+  {% else %}
+    <p class="text-base font-semibold" role="status">{% translate "Poruka nije objavljena." %}</p>
+  {% endif %}
+</li>
