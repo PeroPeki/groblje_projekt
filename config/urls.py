@@ -12,5 +12,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("vlasnik/", include("vlasnik.urls")),
     path("aktivacija/", include("aktivacija.urls")),
+    path("mediji/", include("mediji.urls")),
     path("", include("pristup.urls")),
 ]

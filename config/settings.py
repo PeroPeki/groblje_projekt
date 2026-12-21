@@ -131,6 +131,54 @@ TAILWIND_CLI_VERSION = "4.3.4"  # ista verzija za oba člana tima
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# Mediji su privatni (odluka 5): prikazuju se samo potpisanim linkovima koji
+# vrijede sat vremena, a upload ide izravno u R2 potpisanim PUT linkom.
+# Bez R2_BUCKET koristi se lokalna mapa media/ s potpisanim linkovima prema
+# našem pogledu, koji radi samo uz DEBUG=True (mediji/pohrana.py).
+R2_BUCKET = env("R2_BUCKET", default="")
+if "test" in sys.argv[1:2]:
+    R2_BUCKET = ""  # testovi nikad ne zovu stvarni R2, ni kad je upisan u .env
+R2_ENDPOINT = env("R2_ENDPOINT", default="")
+R2_ACCESS_KEY_ID = env("R2_ACCESS_KEY_ID", default="")
+R2_SECRET_ACCESS_KEY = env("R2_SECRET_ACCESS_KEY", default="")
+MEDIJI_LINK_SEKUNDI = 3600  # potpisani link za prikaz
+MEDIJI_UPLOAD_LINK_SEKUNDI = 15 * 60  # potpisani link za slanje (PUT)
+
+if R2_BUCKET:
+    from botocore.config import Config as _BotoConfig
+
+    _POHRANA = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": R2_BUCKET,
+            "endpoint_url": R2_ENDPOINT,
+            "access_key": R2_ACCESS_KEY_ID,
+            "secret_key": R2_SECRET_ACCESS_KEY,
+            "region_name": "auto",
+            # Uz client_config django-storages ne čita signature_version, pa je i ovdje.
+            # Kontrolne zbrojeve boto3 šalje samo kad ih S3 traži: R2 ih ne podržava sve.
+            "client_config": _BotoConfig(
+                signature_version="s3v4",
+                request_checksum_calculation="when_required",
+                response_checksum_validation="when_required",
+            ),
+            "signature_version": "s3v4",
+            "querystring_auth": True,  # samo potpisani linkovi
+            "querystring_expire": MEDIJI_LINK_SEKUNDI,
+            "file_overwrite": False,
+            "default_acl": None,
+            # Bez custom_domain: s njim bi django-storages vraćao nepotpisane linkove.
+        },
+    }
+else:
+    _POHRANA = {"BACKEND": "mediji.pohrana.LokalnaPohrana"}
+
+STORAGES = {
+    "default": _POHRANA,
+    # U P-41 ovo postaje WhiteNoise CompressedManifestStaticFilesStorage.
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
 
 # Ograničenja medija (odluke 12 i 18). Mijenjaju se samo ovdje.
 

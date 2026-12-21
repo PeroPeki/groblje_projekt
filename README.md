@@ -105,6 +105,13 @@ njima mogu vidjeti je u `docs/predlosci.md`.
 
 Na Windowsu vatrozid može pitati za dopuštenje: dopusti pristup za privatne mreže.
 
+### 7. Slike i video lokalno
+
+Bez Cloudflare R2 (`R2_BUCKET` prazan u `.env`) slike i videi spremaju se u mapu
+`media/`, a upload i prikaz rade preko lokalnih potpisanih linkova, samo uz
+`DEBUG=True`. Mediji su uvijek privatni: kako to radi i kako se spaja R2 opisano
+je u `docs/arhitektura.md`.
+
 ### Česti problemi
 
 - **`ModuleNotFoundError: No module named 'django'`**: okruženje nije aktivirano.
