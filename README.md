@@ -132,8 +132,8 @@ tek u 3.14.
 | `config/` | postavke projekta (`settings.py`) i glavni URL-ovi (`urls.py`) |
 | `korisnici/` | vlastiti model korisnika `Korisnik` |
 | `jezgra/` | glavni modeli (partner, pločica, grob, pokojnik), admin i probna početna stranica |
-| `pristup/` | javni dio: `/g/<KOD>/`, zaključani ekran, lozinka groba, pamćenje uređaja, ograničenje pokušaja |
-| `vlasnik/` | vlasnički dio: prijava linkom na e-mail, popis grobova |
+| `pristup/` | javni dio: `/g/<KOD>/`, zaključani ekran, lozinka groba, pamćenje uređaja, ograničenje pokušaja, obiteljski link, zahtjev za pristup |
+| `vlasnik/` | vlasnički dio: prijava linkom na e-mail, popis grobova, postavke, pokojnici i srodnici, zahtjevi za pristup |
 | `aktivacija/` | čarobnjak za aktivaciju pločice: aktivacijski kod → grob i lozinka → prvi pokojnik → slike |
 | `templates/` | svi HTML predlošci (`base.html` je okvir za sve stranice) |
 | `static/` | CSS, JavaScript, slike i fontovi koji se poslužuju pregledniku |
