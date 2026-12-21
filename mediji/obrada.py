@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 from django.conf import settings
+from django.core.files import File
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import transaction
@@ -112,9 +113,12 @@ def _spremi_rezultat(medij, rezultat) -> bool:
     for polje in ("datoteka", "slicica"):
         if rezultat.get(polje):
             naziv, sadrzaj = rezultat[polje]
-            imena[polje] = default_storage.save(
-                pohrana.putanja_medija(medij, naziv), ContentFile(sadrzaj)
-            )
+            putanja = pohrana.putanja_medija(medij, naziv)
+            if isinstance(sadrzaj, Path):  # video se ne učitava cijeli u memoriju
+                with open(sadrzaj, "rb") as datoteka:
+                    imena[polje] = default_storage.save(putanja, File(datoteka))
+            else:
+                imena[polje] = default_storage.save(putanja, ContentFile(sadrzaj))
     with transaction.atomic():
         # update() umjesto save(): save() bi obrisani medij ponovno stvorio.
         azurirano = Medij.objects.filter(pk=medij.pk, status=Medij.Status.U_OBRADI).update(
