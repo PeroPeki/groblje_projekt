@@ -1,6 +1,10 @@
 """Javni pogledi: što posjetitelj vidi kad skenira QR kod na grobu."""
 
+import logging
+
+from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -9,10 +13,18 @@ from django.views.decorators.debug import sensitive_post_parameters
 from aktivacija.views import ekran_unosa_koda
 from jezgra.models import Grob, Plocica
 
-from .forms import LozinkaForm
-from .kolacici import dodijeli_pristup, ima_pristup
-from .models import NeuspjeliPokusaj
-from .ogranicenja import ip_posjetitelja, je_zakljucano, odgovor_blokade, zabiljezi_neuspjeh
+from .forms import POLJE_MAMAC, LozinkaForm, ZahtjevForm
+from .kolacici import dodijeli_pristup, ima_kolacic_pristupa, ima_pristup
+from .models import NeuspjeliPokusaj, ObiteljskiLink
+from .ogranicenja import (
+    ip_posjetitelja,
+    je_zakljucano,
+    odgovor_blokade,
+    prikaz_cekanja,
+    zabiljezi_neuspjeh,
+)
+
+log = logging.getLogger(__name__)
 
 # Grob posjetitelju postoji samo ako je njegova pločica aktivirana.
 AKTIVIRANI_GROBOVI = Grob.objects.filter(
@@ -27,7 +39,7 @@ def na_kanonsku_adresu(request, kod, pokojnik_id=None):
     return redirect("pristup:profil", kod=kod.upper(), pokojnik_id=pokojnik_id)
 
 
-def zakljucani_ekran(request, grob, kod):
+def zakljucani_ekran(request, grob, kod, poruka=None):
     """Zaključani ekran s formom za lozinku groba (odluka 5).
 
     Predlošku se namjerno šalju samo naziv groba i naziv partnera, a ne cijeli
@@ -53,7 +65,8 @@ def zakljucani_ekran(request, grob, kod):
         "naziv_partnera": grob.partner.naziv,
         "kod": kod,
         "forma": forma,
-        "url_zahtjeva": None,  # „Zatraži pristup” dolazi u P-24
+        "url_zahtjeva": reverse("pristup:zahtjev", kwargs={"kod": kod}),
+        "poruka": poruka,
     }
     return render(request, "javno/zakljucano.html", kontekst)
 
@@ -123,3 +136,114 @@ def profil(request, kod, pokojnik_id):
         "ima_popis_pokojnika": grob.pokojnici.count() > 1,
     }
     return render(request, "javno/profil.html", kontekst)
+
+
+@sensitive_post_parameters("lozinka")
+@never_cache
+def obiteljski_link(request, kod, token):
+    """Ulaz obiteljskim linkom /g/<KOD>/o/<token>/ (P-23).
+
+    Token se traži po jedinstvenom polju u bazi, i to samo među linkovima tog
+    groba. Nakon ulaska preusmjeravamo na /g/<KOD>/, pa token ne ostaje u
+    adresnoj traci, povijesti preglednika ni u snimkama zaslona.
+    """
+    grob = AKTIVIRANI_GROBOVI.filter(plocica__kod=kod).first()
+    if grob is None:
+        return ekran_unosa_koda(request, kod)  # isto kao /g/<KOD>/ za nepostojeću pločicu
+
+    link = ObiteljskiLink.objects.filter(token=token, grob=grob, aktivan=True).first()
+    if link is None:
+        if ima_pristup(request, grob):
+            return redirect("pristup:grob", kod=kod)
+        # Lozinka upisana ovdje vraća na ovu adresu, a odatle (uz pristup) na grob.
+        poruka = _("Ovaj link više ne vrijedi. Upišite lozinku ili zatražite pristup.")
+        return zakljucani_ekran(request, grob, kod, poruka=poruka)
+
+    odgovor = redirect("pristup:grob", kod=kod)
+    if not ima_kolacic_pristupa(request, grob):
+        # Postojeći kolačić (npr. od lozinke) ne mijenjamo: on ne ovisi o linku,
+        # pa ne bi smio nestati kad vlasnik link poništi.
+        dodijeli_pristup(odgovor, grob, link=link)
+    return odgovor
+
+
+# --- Zahtjev za pristup (P-24, OP-1) -------------------------------------------
+
+
+def obavijesti_vlasnika(request, grob, zahtjev) -> None:
+    """E-mail kontaktu za prijavu. E-mail posjetitelja se u njemu namjerno ne
+    navodi: vidi se tek u vlasničkom dijelu, iza prijave."""
+    kontekst = {
+        "naziv_groba": grob.naziv,
+        "ime": zahtjev.ime,
+        "poruka": zahtjev.poruka,
+        "link_zahtjeva": request.build_absolute_uri(
+            reverse("vlasnik:zahtjevi", kwargs={"kod": grob.plocica.kod})
+        ),
+    }
+    try:
+        send_mail(
+            _("Novi zahtjev za pristup: %(naziv)s") % {"naziv": " ".join(grob.naziv.split())},
+            render_to_string("emailovi/zahtjev_za_pristup.txt", kontekst),
+            None,
+            [grob.kontakt_za_prijavu.email],
+        )
+    except Exception:
+        # Zahtjev je spremljen i vidi se u vlasničkom dijelu i bez e-maila.
+        log.exception("Slanje obavijesti o zahtjevu za pristup nije uspjelo.")
+
+
+@never_cache
+def zahtjev(request, kod):
+    """„Zatraži pristup” sa zaključanog ekrana: ime, e-mail i poruka za vlasnika.
+
+    Kao i zaključani ekran, stranica smije prikazati samo naziv groba i partnera.
+    """
+    grob = AKTIVIRANI_GROBOVI.filter(plocica__kod=kod).first()
+    if grob is None:
+        return ekran_unosa_koda(request, kod)  # isto kao /g/<KOD>/ za nepostojeću pločicu
+    if ima_pristup(request, grob):
+        return redirect("pristup:grob", kod=kod)
+
+    forma = ZahtjevForm(request.POST or None)
+    poslano = request.method == "GET" and request.GET.get("poslano") == "1"
+    status = 200
+    if request.method == "POST":
+        if not forma.is_valid():
+            status = 400
+        elif request.POST.get(POLJE_MAMAC):
+            # Bot je ispunio skriveno polje: odgovor je isti kao za uspjeh, ali ništa se ne sprema.
+            poslano = True
+        else:
+            vrsta, ip = NeuspjeliPokusaj.Vrsta.ZAHTJEV, ip_posjetitelja(request)
+            minuta = je_zakljucano(vrsta, grob.pk, ip)
+            if minuta:
+                forma.add_error(
+                    None,
+                    _("Poslano je previše zahtjeva. Pokušajte ponovno za %(cekanje)s.")
+                    % {"cekanje": prikaz_cekanja(minuta)},
+                )
+                status = 429
+            else:
+                zabiljezi_neuspjeh(vrsta, grob.pk, ip)  # ovdje bilježi poslani zahtjev
+                novi = forma.save(commit=False)
+                novi.grob = grob
+                novi.save()
+                obavijesti_vlasnika(request, grob, novi)
+                poslano = True
+
+    kontekst = {
+        "naziv_groba": grob.naziv,
+        "naziv_partnera": grob.partner.naziv,
+        "kod": kod,
+        "forma": forma,
+        "poslano": poslano,
+        "polje_mamac": POLJE_MAMAC,
+    }
+    if request.htmx:
+        # HTMX ne umeće odgovore 4xx, pa i greške idu sa 200.
+        return render(request, "javno/_zahtjev.html", kontekst)
+    if poslano and request.method == "POST":
+        # Post/Redirect/Get: osvježavanje stranice ne šalje zahtjev ponovno.
+        return redirect(reverse("pristup:zahtjev", kwargs={"kod": kod}) + "?poslano=1")
+    return render(request, "javno/zahtjev.html", kontekst, status=status)

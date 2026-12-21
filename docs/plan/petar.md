@@ -1115,7 +1115,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
 **Procjena:** 3–4 sata.
 
 ### P-22 Vlasnički dio: pokojnici i srodnici
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** vlasnik dodaje, uređuje i briše pokojnike u svom grobu, određuje redoslijed i upravlja srodnicima (povezani pokojnik ili živuća osoba s pristankom).
 
@@ -1133,7 +1133,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
    - padajući izbornik vrste srodstva;
    - izbor „Pokojnik u ovom grobu” ili „Živuća osoba”;
    - za živuću osobu samo ime i obavezna kvačica „Osoba je pristala da se njezino ime prikaže na profilu” (vidi OP-6).
-4. Povezivanje na pokojnika u **drugom** grobu vlasnik radi upisom koda tog groba. Ponude se samo grobovi kojima je on kontakt za prijavu. Za ostale grobove to zasad radimo mi u adminu.
+4. Povezivanje na pokojnika u **drugom** grobu vlasnik radi odabirom iz padajućeg izbornika, grupiranog po grobovima (prvo „U ovom grobu”, zatim ostali grobovi). Ponude se samo grobovi kojima je on kontakt za prijavu, pa se kod drugog groba ne upisuje. Za ostale grobove to zasad radimo mi u adminu.
 5. Redoslijed pokojnika i srodnika: gumbi „Gore” i „Dolje” (HTMX). Povlačenje mišem nije potrebno.
 6. Dodavanje pokojnika u postojeći grob je u MVP-u slobodno, a izvještaj ga broji (P-37, OP-2).
 
@@ -1146,7 +1146,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
 **Procjena:** 4–6 sati.
 
 ### P-23 Obiteljski link i njegovo poništavanje
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** vlasnik u postavkama groba vidi obiteljski link (`/g/<kod>/o/<token>/`) koji može kopirati ili podijeliti. Tko ga otvori, dobiva pristup bez lozinke. Gumb „Poništi link i napravi novi” odmah oduzima pristup svima koji su ušli preko starog linka.
 

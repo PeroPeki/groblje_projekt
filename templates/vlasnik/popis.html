@@ -20,7 +20,7 @@
             <p>{% blocktranslate with broj=grob.poruka_na_cekanju %}Poruke koje čekaju odobrenje: {{ broj }}{% endblocktranslate %}</p>
           {% endif %}
           {% if grob.zahtjeva_na_cekanju %}
-            <p>{% blocktranslate with broj=grob.zahtjeva_na_cekanju %}Zahtjevi za pristup: {{ broj }}{% endblocktranslate %}</p>
+            <p><a class="underline" href="{% url 'vlasnik:zahtjevi' kod=grob.plocica.kod %}">{% blocktranslate with broj=grob.zahtjeva_na_cekanju %}Zahtjevi za pristup: {{ broj }}{% endblocktranslate %}</a></p>
           {% endif %}
           <p><a class="underline" href="{% url 'vlasnik:grob' kod=grob.plocica.kod %}">{% translate "Uredi pokojnike i obitelj" %}</a></p>
           <p><a class="underline" href="{% url 'pristup:grob' kod=grob.plocica.kod %}">{% translate "Pogledaj stranicu" %}</a></p>

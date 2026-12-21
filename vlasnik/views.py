@@ -5,7 +5,7 @@ from django.contrib.auth import logout
 from django.db.models import Count, F, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.http import HttpResponseBadRequest
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, resolve_url
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
@@ -16,6 +16,7 @@ from sesame.utils import get_user
 from jezgra.models import Grob
 from knjiga.models import PorukaSjecanja
 from pristup.models import ZahtjevZaPristup
+from pristup.obiteljski_link import adresa_linka, aktivni_link, ponisti_i_napravi_novi
 
 from .dozvole import na_prijavu, vlasnik_groba
 from .forms import LozinkaGrobaForm, NazivGrobaForm, PrijavaForm
@@ -101,6 +102,7 @@ def _stranica_postavki(request, grob, forma_naziv=None, forma_lozinka=None, stat
         "kod": grob.plocica.kod,
         "forma_naziv": forma_naziv or NazivGrobaForm(instance=grob),
         "forma_lozinka": forma_lozinka or LozinkaGrobaForm(),
+        "obiteljski_link": adresa_linka(request, grob, aktivni_link(grob)),
     }
     return render(request, "vlasnik/postavke.html", kontekst, status=status)
 
@@ -185,3 +187,14 @@ def javni_prikaz(request, grob):
     if greska:
         messages.error(request, greska)
     return _natrag_na_postavke(grob)
+
+
+@vlasnik_groba
+@require_POST
+def ponisti_obiteljski_link(request, grob):
+    """Stari link odmah prestaje vrijediti (i za uređaje koji su njime ušli), a nastaje novi."""
+    ponisti_i_napravi_novi(grob)
+    messages.success(
+        request, _("Stari link više ne vrijedi. Novi link pošaljite onima koji ga trebaju.")
+    )
+    return redirect(f"{resolve_url('vlasnik:postavke', kod=grob.plocica.kod)}#obiteljski-link")

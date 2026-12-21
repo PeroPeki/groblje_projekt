@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Poštovani,
+
+obitelj je odobrila Vaš zahtjev za pristup stranici „{{ naziv_groba }}”. Otvorite je ovim linkom, bez lozinke:
+
+{{ link }}
+
+Link je namijenjen obitelji i bliskim osobama. Molimo Vas da ga ne objavljujete javno.
+
+Vječna spomen{% endblocktranslate %}{% endautoescape %}

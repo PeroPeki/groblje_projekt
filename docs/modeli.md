@@ -97,6 +97,10 @@ Ista evidencija broji i poslane linkove za prijavu (vrsta `prijava`, najviše 3 
 e-mail u 15 minuta). Kao cilj se sprema otisak adrese s ključem (HMAC), a ne sama adresa. S jedne IP adrese
 prolazi najviše 10 zahtjeva u 15 minuta.
 
+Vrsta `zahtjev` broji poslane zahtjeve za pristup (P-24): najviše 3 s iste IP adrese
+za isti grob i 20 po grobu u 24 sata (pomični prozor, ne kalendarski dan). Cilj je ID
+groba. Zahtjevi koje odbije polje-mamac (honeypot) ne spremaju se i ne broje.
+
 ## Ključne odluke
 
 - **Jedan QR po grobu** (odluka 4). `Plocica` i `Grob` su vezani jedan-na-jedan, a u grobu može biti više pokojnika. Pločica postoji prije groba: izrađuje se u seriji, a grob nastaje tek kad je obitelj aktivira.
@@ -182,3 +186,11 @@ Odmah se preuzima `serija-<oznaka>.zip` koji sadrži:
 
 QR slike postojećih pločica, bez aktivacijskih kodova, preuzimaju se akcijom
 *Preuzmi QR slike* u popisu pločica ili serija.
+
+`ObiteljskiLink` (P-23): grob ima najviše jedan aktivan link (ograničenje
+`jedan_aktivan_link_po_grobu` u bazi). Prvi se stvara pri prvom otvaranju postavki
+groba (`pristup.obiteljski_link.aktivni_link`). Poništavanje
+(`ponisti_i_napravi_novi`) starom linku postavlja `aktivan=False` i `ponisteno_u`, a
+odmah stvara novi. Token (`secrets.token_urlsafe(32)`, 43 znaka) traži se po
+jedinstvenom polju, uvijek zajedno s grobom iz adrese. Kolačić pristupa sadrži ID
+linka, a ne token, pa poništeni link odmah odjavljuje uređaje koji su njime ušli.
