@@ -239,6 +239,10 @@ class DozvoleTest(VlasnickiDioBaza):
             ),
             ("post", f"/vlasnik/{kod}/postavke/odjavi-uredjaje/", {}),
             ("post", f"/vlasnik/{kod}/postavke/javni-prikaz/", {"javni_prikaz": "da", "potvrda": "da"}),
+            # Mediji (P-28, P-31). Dekorator odbija prije traženja pokojnika i medija.
+            ("get", f"/vlasnik/{kod}/pokojnik/1/mediji/", {}),
+            ("post", f"/vlasnik/{kod}/mediji/priprema/", {}),
+            ("post", f"/vlasnik/{kod}/mediji/1/poslano/", {}),
         ]
 
     def test_popis_pokriva_sve_vlasnicke_urlove(self):

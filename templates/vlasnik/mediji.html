@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Varijable: grob (Grob), kod (str), pokojnik (Pokojnik), mediji (lista Medij), ima_u_obradi (bool), #}
+{#            iskoristenost (Iskoristenost), messages. Popis je u vlasnik/_mediji.html.                 #}
+
+{% block naslov %}{% blocktranslate with ime=pokojnik %}Slike i video: {{ ime }}{% endblocktranslate %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-6 text-lg">
+  <p><a class="underline" href="{% url 'vlasnik:pokojnik' kod=kod pokojnik_id=pokojnik.pk %}">{{ pokojnik }}</a></p>
+  <h1 class="text-2xl font-semibold">{% translate "Slike i video" %}</h1>
+  {% include "vlasnik/_poruke.html" %}
+  {% url 'vlasnik:mediji_priprema' kod=kod as priprema_url %}
+  {% include "mediji/_upload.html" %}
+  {% include "vlasnik/_mediji.html" %}
+</div>
+{% endblock %}

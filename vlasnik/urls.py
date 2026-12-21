@@ -2,12 +2,14 @@ from django.urls import path, re_path
 
 from pristup.urls import KOD
 
+from mediji import vlasnik as mediji
 from . import pokojnici, views
 
 app_name = "vlasnik"
 
 ID = r"(?P<pokojnik_id>[0-9]{1,9})"
 SRODNIK = r"(?P<srodnik_id>[0-9]{1,9})"
+MEDIJ = r"(?P<medij_id>[0-9]{1,9})"
 
 urlpatterns = [
     path("", views.popis, name="popis"),
@@ -30,4 +32,8 @@ urlpatterns = [
     re_path(rf"^{KOD}/postavke/lozinka/$", views.postavke_lozinka, name="postavke_lozinka"),
     re_path(rf"^{KOD}/postavke/odjavi-uredjaje/$", views.odjavi_uredjaje, name="odjavi_uredjaje"),
     re_path(rf"^{KOD}/postavke/javni-prikaz/$", views.javni_prikaz, name="javni_prikaz"),
+    # Mediji (P-28, P-31): pogledi su u mediji/vlasnik.py.
+    re_path(rf"^{KOD}/pokojnik/{ID}/mediji/$", mediji.popis, name="mediji"),
+    re_path(rf"^{KOD}/mediji/priprema/$", mediji.priprema, name="mediji_priprema"),
+    re_path(rf"^{KOD}/mediji/{MEDIJ}/poslano/$", mediji.poslano, name="medij_poslano"),
 ]

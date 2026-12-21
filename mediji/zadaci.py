@@ -38,3 +38,8 @@ def ocisti_nedovrsene():
         broj += 1
     log.info("Obrisano nedovršenih uploada: %s", broj)
     return broj
+
+
+def obradi(medij_id):
+    """Obrada poslane slike ili videa (P-29, P-30)."""
+    log.info("Medij %s čeka obradu.", medij_id)

@@ -5,9 +5,12 @@ import re
 
 from django.core.files.storage import default_storage
 from django.http import FileResponse, Http404, HttpResponse
-from django.views.decorators.http import require_GET
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_POST
 
-from . import pohrana
+from aktivacija.views import nastavak_aktivacije
+
+from . import pohrana, upload
 
 RASPON = re.compile(r"^bytes=(\d+)-(\d*)$")
 
@@ -42,3 +45,27 @@ def lokalna_datoteka(request, potpis):
     odgovor["Accept-Ranges"] = "bytes"
     odgovor["Cache-Control"] = "private, max-age=3600"
     return odgovor
+
+
+# --- Upload iz čarobnjaka (korak 4) -------------------------------------------------
+# Korak 4 smije otvoriti i osoba koja nije prijavljena, ali je upravo aktivirala
+# grob (oznaka u sesiji, 60 minuta). Vlasnički URL-ovi traže prijavu, pa čarobnjak
+# ima svoja dva pogleda s ISTOM dozvolom kao i sam korak 4 (nastavak_aktivacije):
+# tko ne smije na korak 4, dobiva 404 i ovdje.
+
+
+@nastavak_aktivacije
+@require_POST
+def carobnjak_priprema(request, grob):
+    kod = grob.plocica.kod
+    return upload.priprema(
+        request,
+        grob,
+        lambda medij: reverse("mediji:carobnjak_poslano", kwargs={"kod": kod, "medij_id": medij.pk}),
+    )
+
+
+@nastavak_aktivacije
+@require_POST
+def carobnjak_poslano(request, grob, medij_id):
+    return upload.poslano(request, grob, medij_id)
