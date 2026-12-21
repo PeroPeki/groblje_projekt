@@ -10,8 +10,8 @@ from aktivacija.views import ekran_unosa_koda
 from jezgra.models import Grob, Plocica
 
 from .forms import LozinkaForm
-from .kolacici import dodijeli_pristup, ima_pristup
-from .models import NeuspjeliPokusaj
+from .kolacici import dodijeli_pristup, ima_kolacic_pristupa, ima_pristup
+from .models import NeuspjeliPokusaj, ObiteljskiLink
 from .ogranicenja import ip_posjetitelja, je_zakljucano, odgovor_blokade, zabiljezi_neuspjeh
 
 # Grob posjetitelju postoji samo ako je njegova pločica aktivirana.
@@ -27,7 +27,7 @@ def na_kanonsku_adresu(request, kod, pokojnik_id=None):
     return redirect("pristup:profil", kod=kod.upper(), pokojnik_id=pokojnik_id)
 
 
-def zakljucani_ekran(request, grob, kod):
+def zakljucani_ekran(request, grob, kod, poruka=None):
     """Zaključani ekran s formom za lozinku groba (odluka 5).
 
     Predlošku se namjerno šalju samo naziv groba i naziv partnera, a ne cijeli
@@ -54,6 +54,7 @@ def zakljucani_ekran(request, grob, kod):
         "kod": kod,
         "forma": forma,
         "url_zahtjeva": None,  # „Zatraži pristup” dolazi u P-24
+        "poruka": poruka,
     }
     return render(request, "javno/zakljucano.html", kontekst)
 
@@ -123,3 +124,32 @@ def profil(request, kod, pokojnik_id):
         "ima_popis_pokojnika": grob.pokojnici.count() > 1,
     }
     return render(request, "javno/profil.html", kontekst)
+
+
+@sensitive_post_parameters("lozinka")
+@never_cache
+def obiteljski_link(request, kod, token):
+    """Ulaz obiteljskim linkom /g/<KOD>/o/<token>/ (P-23).
+
+    Token se traži po jedinstvenom polju u bazi, i to samo među linkovima tog
+    groba. Nakon ulaska preusmjeravamo na /g/<KOD>/, pa token ne ostaje u
+    adresnoj traci, povijesti preglednika ni u snimkama zaslona.
+    """
+    grob = AKTIVIRANI_GROBOVI.filter(plocica__kod=kod).first()
+    if grob is None:
+        return ekran_unosa_koda(request, kod)  # isto kao /g/<KOD>/ za nepostojeću pločicu
+
+    link = ObiteljskiLink.objects.filter(token=token, grob=grob, aktivan=True).first()
+    if link is None:
+        if ima_pristup(request, grob):
+            return redirect("pristup:grob", kod=kod)
+        # Lozinka upisana ovdje vraća na ovu adresu, a odatle (uz pristup) na grob.
+        poruka = _("Ovaj link više ne vrijedi. Upišite lozinku ili zatražite pristup.")
+        return zakljucani_ekran(request, grob, kod, poruka=poruka)
+
+    odgovor = redirect("pristup:grob", kod=kod)
+    if not ima_kolacic_pristupa(request, grob):
+        # Postojeći kolačić (npr. od lozinke) ne mijenjamo: on ne ovisi o linku,
+        # pa ne bi smio nestati kad vlasnik link poništi.
+        dodijeli_pristup(odgovor, grob, link=link)
+    return odgovor

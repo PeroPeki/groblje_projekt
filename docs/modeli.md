@@ -182,3 +182,11 @@ Odmah se preuzima `serija-<oznaka>.zip` koji sadrži:
 
 QR slike postojećih pločica, bez aktivacijskih kodova, preuzimaju se akcijom
 *Preuzmi QR slike* u popisu pločica ili serija.
+
+`ObiteljskiLink` (P-23): grob ima najviše jedan aktivan link (ograničenje
+`jedan_aktivan_link_po_grobu` u bazi). Prvi se stvara pri prvom otvaranju postavki
+groba (`pristup.obiteljski_link.aktivni_link`). Poništavanje
+(`ponisti_i_napravi_novi`) starom linku postavlja `aktivan=False` i `ponisteno_u`, a
+odmah stvara novi. Token (`secrets.token_urlsafe(32)`, 43 znaka) traži se po
+jedinstvenom polju, uvijek zajedno s grobom iz adrese. Kolačić pristupa sadrži ID
+linka, a ne token, pa poništeni link odmah odjavljuje uređaje koji su njime ušli.

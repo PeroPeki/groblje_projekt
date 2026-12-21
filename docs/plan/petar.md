@@ -1146,7 +1146,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
 **Procjena:** 4–6 sati.
 
 ### P-23 Obiteljski link i njegovo poništavanje
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** vlasnik u postavkama groba vidi obiteljski link (`/g/<kod>/o/<token>/`) koji može kopirati ili podijeliti. Tko ga otvori, dobiva pristup bez lozinke. Gumb „Poništi link i napravi novi” odmah oduzima pristup svima koji su ušli preko starog linka.
 

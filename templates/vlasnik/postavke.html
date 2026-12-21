@@ -1,8 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
-{# Varijable: grob (Grob), kod (str), forma_naziv (polje naziv), forma_lozinka (polja lozinka, lozinka2, odjavi_uredjaje) #}
-{# Četiri POST forme, svaka sa csrf_token: vlasnik:postavke_naziv, vlasnik:postavke_lozinka, #}
-{# vlasnik:odjavi_uredjaje i (u _javni_prikaz.html) vlasnik:javni_prikaz. #}
+{% load i18n static %}
+{# Varijable: grob (Grob), kod (str), forma_naziv (polje naziv), forma_lozinka (polja lozinka, lozinka2, odjavi_uredjaje), #}
+{#            obiteljski_link (str, puna adresa obiteljskog linka) #}
+{# Pet POST formi, svaka sa csrf_token: vlasnik:postavke_naziv, vlasnik:postavke_lozinka, #}
+{# vlasnik:odjavi_uredjaje, vlasnik:ponisti_obiteljski_link i (u _javni_prikaz.html) vlasnik:javni_prikaz. #}
+{# Gumbi „Kopiraj” i „Podijeli” rade kroz js/obiteljski_link.js (id-evi obiteljski-link-*); bez JavaScripta #}
+{# ostaju skriveni, a link se kopira iz polja. #}
 {# Oznaku grobnog mjesta i vlasnika korisnik samo vidi, ne mijenja ih (odluka 19). #}
 
 {% block naslov %}{% translate "Postavke groba" %}{% endblock %}
@@ -40,6 +43,27 @@
       <button class="w-full rounded-lg border px-5 py-3 text-lg" type="submit">{% translate "Odjavi sve uređaje" %}</button>
     </form>
   </section>
+
+  <section id="obiteljski-link" class="space-y-3 rounded-lg border p-4">
+    <h2 class="text-xl font-semibold">{% translate "Obiteljski link" %}</h2>
+    <p>{% translate "Svatko tko ima ovaj link vidi profile bez lozinke. Šaljite ga samo obitelji." %}</p>
+    <label class="block font-semibold" for="obiteljski-link-adresa">{% translate "Link za obitelj" %}</label>
+    <input class="block w-full rounded-lg border p-3 text-base" type="text" id="obiteljski-link-adresa"
+           value="{{ obiteljski_link }}" readonly autocomplete="off" spellcheck="false">
+    <div class="flex flex-wrap gap-2">
+      <button class="rounded-lg border px-5 py-3 text-lg" type="button" id="obiteljski-link-kopiraj" hidden
+              data-kopirano="{% translate 'Link je kopiran.' %}">{% translate "Kopiraj" %}</button>
+      <button class="rounded-lg border px-5 py-3 text-lg" type="button" id="obiteljski-link-podijeli" hidden
+              data-naslov="{{ grob.naziv }}">{% translate "Podijeli" %}</button>
+    </div>
+    <p id="obiteljski-link-poruka" class="font-semibold" role="status"></p>
+    <form method="post" action="{% url 'vlasnik:ponisti_obiteljski_link' kod=kod %}" class="space-y-2">
+      {% csrf_token %}
+      <p class="text-base">{% translate "Ako je link došao do pogrešnih ljudi, poništite ga. Svi koji su ušli preko starog linka morat će upisati lozinku ili otvoriti novi link." %}</p>
+      <button class="w-full rounded-lg border px-5 py-3 text-lg" type="submit">{% translate "Poništi link i napravi novi" %}</button>
+    </form>
+  </section>
+  <script src="{% static 'js/obiteljski_link.js' %}" defer></script>
 
   {% include "vlasnik/_javni_prikaz.html" %}
 

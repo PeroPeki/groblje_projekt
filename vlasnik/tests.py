@@ -265,6 +265,7 @@ class DozvoleTest(VlasnickiDioBaza):
             ),
             ("post", f"/vlasnik/{kod}/postavke/odjavi-uredjaje/", {}),
             ("post", f"/vlasnik/{kod}/postavke/javni-prikaz/", {"javni_prikaz": "da", "potvrda": "da"}),
+            ("post", f"/vlasnik/{kod}/postavke/obiteljski-link/ponisti/", {}),
         ]
 
     def test_popis_pokriva_sve_vlasnicke_urlove(self):

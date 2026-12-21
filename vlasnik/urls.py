@@ -30,4 +30,5 @@ urlpatterns = [
     re_path(rf"^{KOD}/postavke/lozinka/$", views.postavke_lozinka, name="postavke_lozinka"),
     re_path(rf"^{KOD}/postavke/odjavi-uredjaje/$", views.odjavi_uredjaje, name="odjavi_uredjaje"),
     re_path(rf"^{KOD}/postavke/javni-prikaz/$", views.javni_prikaz, name="javni_prikaz"),
+    re_path(rf"^{KOD}/postavke/obiteljski-link/ponisti/$", views.ponisti_obiteljski_link, name="ponisti_obiteljski_link"),
 ]

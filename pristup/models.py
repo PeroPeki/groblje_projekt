@@ -29,6 +29,12 @@ class ObiteljskiLink(models.Model):
         verbose_name = _("obiteljski link")
         verbose_name_plural = _("obiteljski linkovi")
         ordering = ["-stvoreno"]
+        constraints = [
+            # Grob ima najviše jedan aktivan link (P-23); stari ostaju zapisani kao poništeni.
+            models.UniqueConstraint(
+                fields=["grob"], condition=models.Q(aktivan=True), name="jedan_aktivan_link_po_grobu"
+            ),
+        ]
 
     def __str__(self):
         stanje = _("aktivan") if self.aktivan else _("poništen")

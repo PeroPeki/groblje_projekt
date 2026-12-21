@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
-{# Varijable: naziv_groba (str), naziv_partnera (str), kod (str), forma (LozinkaForm: polje lozinka), url_zahtjeva (str ili None) #}
+{# Varijable: naziv_groba (str), naziv_partnera (str), kod (str), forma (LozinkaForm: polje lozinka), url_zahtjeva (str ili None), #}
+{#            poruka (str ili None; npr. „Ovaj link više ne vrijedi...” nakon poništenog obiteljskog linka) #}
 {# Ovdje se NE smiju prikazati imena pokojnika, datumi ni slike (odluka 5). #}
 {# Forma šalje POST na istu adresu; obavezni su csrf_token i name="lozinka". #}
 
@@ -10,6 +11,7 @@
 <div class="p-6 space-y-4 text-lg">
   <h1 class="text-2xl font-semibold">{{ naziv_groba }}</h1>
   <p>{{ naziv_partnera }}</p>
+  {% if poruka %}<p class="font-semibold text-red-800" role="alert">{{ poruka }}</p>{% endif %}
   <p>{% translate "Ova stranica je zaštićena lozinkom. Lozinku ste dobili od obitelji." %}</p>
 
   <form method="post" class="space-y-3">
