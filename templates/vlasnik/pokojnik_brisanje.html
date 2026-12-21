@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Varijable: grob (Grob), kod (str), pokojnik (Pokojnik), greska (str ili None) #}
+{# Forma: POST na istu adresu, csrf_token, name="potvrda_ime" (mora biti jednako imenu i prezimenu pokojnika). #}
+
+{% block naslov %}{% translate "Brisanje profila" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-4 text-lg">
+  <h1 class="text-2xl font-semibold">{% blocktranslate with ime=pokojnik %}Obrisati profil „{{ ime }}”?{% endblocktranslate %}</h1>
+  <p>{% translate "Brišu se biografija, obitelj, slike, video i poruke u knjizi sjećanja. To se ne može vratiti." %}</p>
+  {% if greska %}<p class="font-semibold text-red-800" role="alert">{{ greska }}</p>{% endif %}
+
+  <form method="post" class="space-y-3">
+    {% csrf_token %}
+    <label class="block font-semibold" for="potvrda_ime">
+      {% blocktranslate with ime=pokojnik %}Za potvrdu upišite ime pokojnika: {{ ime }}{% endblocktranslate %}
+    </label>
+    <input class="block w-full rounded-lg border p-3 text-lg" type="text" name="potvrda_ime" id="potvrda_ime" autocomplete="off" required>
+    <button class="w-full rounded-lg border border-red-800 px-5 py-3 text-lg text-red-800" type="submit">{% translate "Obriši profil" %}</button>
+  </form>
+  <p><a class="underline" href="{% url 'vlasnik:pokojnik' kod=kod pokojnik_id=pokojnik.pk %}">{% translate "Odustani" %}</a></p>
+</div>
+{% endblock %}
