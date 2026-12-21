@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Veliki prikaz slike (P-31). Varijable: grob (Grob), kod (str), pokojnik (Pokojnik),                #}
+{#   slika (Medij), prethodna (Medij ili None), sljedeca (Medij ili None), redni_broj (int), ukupno (int). #}
+{# Radi bez JavaScripta: „Prethodna” i „Sljedeća” su obični linkovi. Link slike vrijedi sat vremena.    #}
+
+{% block naslov %}{{ pokojnik.ime }} {{ pokojnik.prezime }}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-4 text-lg">
+  <p><a class="underline" href="{% url 'pristup:profil' kod=kod pokojnik_id=pokojnik.pk %}">{% blocktranslate with ime=pokojnik %}Natrag na profil: {{ ime }}{% endblocktranslate %}</a></p>
+  <figure class="space-y-2">
+    <img class="w-full rounded" src="{{ slika.datoteka.url }}"
+         {% if slika.sirina and slika.visina %}width="{{ slika.sirina }}" height="{{ slika.visina }}"{% endif %}
+         alt="{% if slika.opis %}{{ slika.opis }}{% else %}{% blocktranslate with broj=redni_broj %}Slika {{ broj }}{% endblocktranslate %}{% endif %}">
+    {% if slika.opis %}<figcaption>{{ slika.opis }}</figcaption>{% endif %}
+  </figure>
+  <p class="text-base">{% blocktranslate %}{{ redni_broj }} od {{ ukupno }}{% endblocktranslate %}</p>
+  <nav class="flex justify-between gap-4" aria-label="{% translate 'Slike' %}">
+    {% if prethodna %}
+      <a class="rounded-lg border px-5 py-3" href="{% url 'pristup:slika' kod=kod pokojnik_id=pokojnik.pk medij_id=prethodna.pk %}">{% translate "Prethodna" %}</a>
+    {% else %}<span></span>{% endif %}
+    {% if sljedeca %}
+      <a class="rounded-lg border px-5 py-3" href="{% url 'pristup:slika' kod=kod pokojnik_id=pokojnik.pk medij_id=sljedeca.pk %}">{% translate "Sljedeća" %}</a>
+    {% endif %}
+  </nav>
+</div>
+{% endblock %}

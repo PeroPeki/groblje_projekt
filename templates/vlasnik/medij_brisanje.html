@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Potvrda brisanja medija (P-31). Varijable: grob (Grob), kod (str), medij (Medij). Forma: POST na istu adresu, csrf_token. #}
+
+{% block naslov %}{% translate "Brisanje" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-4 text-lg">
+  <h1 class="text-2xl font-semibold">
+    {% if medij.vrsta == "video" %}{% translate "Obrisati ovaj video?" %}{% else %}{% translate "Obrisati ovu sliku?" %}{% endif %}
+  </h1>
+  {% if medij.status == "gotov" and medij.slicica %}
+    <img class="max-h-60 rounded" src="{{ medij.slicica.url }}" alt="{{ medij.opis }}">
+  {% endif %}
+  <p>{% translate "Datoteka se trajno briše i ne može se vratiti." %}</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="w-full rounded-lg border border-red-800 px-5 py-3 text-lg text-red-800" type="submit">{% translate "Obriši" %}</button>
+  </form>
+  <p><a class="underline" href="{% url 'vlasnik:mediji' kod=kod pokojnik_id=medij.pokojnik_id %}">{% translate "Odustani" %}</a></p>
+</div>
+{% endblock %}

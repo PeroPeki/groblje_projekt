@@ -1,5 +1,5 @@
 {% load i18n %}
-{# HTMX dio popisa medija, koristi se i pri punom prikazu (vlasnik/mediji.html).                     #}
+{# HTMX dio popisa medija, koristi se i pri punom prikazu (vlasnik/mediji.html). Redak: _medij_redak.html. #}
 {# Varijable: kod (str), pokojnik (Pokojnik), mediji (lista Medij), ima_u_obradi (bool),              #}
 {#   iskoristenost (Iskoristenost: slika, max_slika, video_minuta, max_video_minuta, postotak_*).      #}
 {# Dok ima medija u obradi, popis se sam osvježava svakih 5 sekundi; osvježi se i nakon svakog slanja. #}
@@ -16,17 +16,7 @@
   {% if mediji %}
     <ul class="space-y-4">
       {% for medij in mediji %}
-        <li class="rounded-lg border p-3 space-y-2" id="medij-{{ medij.pk }}">
-          {% if medij.status == "gotov" and medij.slicica %}
-            <img class="max-h-40 rounded" src="{{ medij.slicica.url }}" alt="{{ medij.opis }}">
-          {% endif %}
-          <p>{{ medij.get_vrsta_display|capfirst }}: <strong>{{ medij.get_status_display }}</strong>
-            {% if medij.skriven %}<span class="text-red-800">({% translate "sakrio administrator nakon prijave" %})</span>{% endif %}
-          </p>
-          {% if medij.status == "greska" and medij.poruka_greske %}
-            <p class="text-red-800" role="alert">{{ medij.poruka_greske }}</p>
-          {% endif %}
-        </li>
+        {% include "vlasnik/_medij_redak.html" %}
       {% endfor %}
     </ul>
   {% else %}

@@ -243,6 +243,10 @@ class DozvoleTest(VlasnickiDioBaza):
             ("get", f"/vlasnik/{kod}/pokojnik/1/mediji/", {}),
             ("post", f"/vlasnik/{kod}/mediji/priprema/", {}),
             ("post", f"/vlasnik/{kod}/mediji/1/poslano/", {}),
+            ("post", f"/vlasnik/{kod}/mediji/1/opis/", {"opis": "Uljez"}),
+            ("post", f"/vlasnik/{kod}/mediji/1/pomakni/", {"smjer": "gore"}),
+            ("post", f"/vlasnik/{kod}/mediji/1/profilna/", {}),
+            ("get", f"/vlasnik/{kod}/mediji/1/obrisi/", {}),
         ]
 
     def test_popis_pokriva_sve_vlasnicke_urlove(self):

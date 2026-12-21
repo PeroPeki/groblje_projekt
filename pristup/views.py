@@ -8,6 +8,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from aktivacija.views import ekran_unosa_koda
 from jezgra.models import Grob, Plocica
+from mediji import prikaz as mediji
 
 from .forms import LozinkaForm
 from .kolacici import dodijeli_pristup, ima_pristup
@@ -121,5 +122,19 @@ def profil(request, kod, pokojnik_id):
         # Kad je pokojnik jedini, stranica groba samo vraća na ovaj profil,
         # pa link „natrag na grob” nema smisla.
         "ima_popis_pokojnika": grob.pokojnici.count() > 1,
+        # slike, videi, profilna_slika: samo gotovi i neskriveni mediji (P-31)
+        **mediji.za_profil(pokojnik),
     }
     return render(request, "javno/profil.html", kontekst)
+
+
+@sensitive_post_parameters("lozinka")
+@never_cache
+def slika(request, kod, pokojnik_id, medij_id):
+    """Veliki prikaz jedne slike s „Prethodna” i „Sljedeća” (P-31), bez JavaScripta."""
+    grob = get_object_or_404(AKTIVIRANI_GROBOVI, plocica__kod=kod)
+    if not ima_pristup(request, grob):
+        return zakljucani_ekran(request, grob, kod)
+    pokojnik = get_object_or_404(grob.pokojnici, pk=pokojnik_id)
+    kontekst = {"grob": grob, "kod": kod, "pokojnik": pokojnik, **mediji.za_veliki_prikaz(pokojnik, int(medij_id))}
+    return render(request, "javno/slika.html", kontekst)

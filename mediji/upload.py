@@ -17,6 +17,7 @@ import tempfile
 from django.core.files import File
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.db.models import Max
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
@@ -61,7 +62,9 @@ def priprema(request, grob, poslano_url):
             # pa ne mogu zajedno prijeći kvotu.
             Grob.objects.select_for_update().get(pk=grob.pk)
             provjeri_kvotu(grob, vrsta, velicina)
+            zadnji = pokojnik.mediji.aggregate(najveci=Max("redoslijed"))["najveci"] or 0
             medij = Medij.objects.create(
+                redoslijed=zadnji + 1,
                 pokojnik=pokojnik,
                 vrsta=vrsta,
                 status=Medij.Status.CEKA_UPLOAD,
