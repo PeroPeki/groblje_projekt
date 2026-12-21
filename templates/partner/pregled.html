@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Pregled za partnera (P-38).                                                          #}
+{# Varijable: partner (Partner prijavljenog korisnika), na_zalihi (int), aktivirane (int), #}
+{#   ukupno (int), mjeseci (lista rječnika: godina, mjesec, pocetak (datetime), broj),    #}
+{#   ima_grobove (bool: korisnik je i kontakt za prijavu nekog groba), user             #}
+{# Partner ne vidi profile, imena pokojnika ni e-mailove kontakata.                      #}
+
+{% block naslov %}{{ partner.naziv }}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-6 text-lg">
+  <h1 class="text-2xl font-semibold">{{ partner.naziv }}</h1>
+  <p>{{ user.email }}</p>
+
+  <dl class="grid grid-cols-3 gap-3 text-center">
+    <div class="rounded-lg border p-3"><dt class="text-base">{% translate "Na zalihi" %}</dt><dd class="text-2xl font-semibold">{{ na_zalihi }}</dd></div>
+    <div class="rounded-lg border p-3"><dt class="text-base">{% translate "Aktivirane" %}</dt><dd class="text-2xl font-semibold">{{ aktivirane }}</dd></div>
+    <div class="rounded-lg border p-3"><dt class="text-base">{% translate "Ukupno" %}</dt><dd class="text-2xl font-semibold">{{ ukupno }}</dd></div>
+  </dl>
+
+  <section class="space-y-2">
+    <h2 class="text-xl font-semibold">{% translate "Aktivacije u zadnjih 12 mjeseci" %}</h2>
+    <table class="w-full text-left">
+      <thead><tr><th>{% translate "Mjesec" %}</th><th>{% translate "Aktivacije" %}</th></tr></thead>
+      <tbody>
+        {% for m in mjeseci %}
+          <tr>
+            <td><a class="underline" href="{% url 'partneri:izvjestaj' godina=m.godina mjesec=m.mjesec %}">{{ m.pocetak|date:"F Y." }}</a></td>
+            <td>{{ m.broj }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% if ima_grobove %}
+    <p><a class="underline" href="{% url 'vlasnik:popis' %}">{% translate "Moji grobovi" %}</a></p>
+  {% endif %}
+
+  <form method="post" action="{% url 'vlasnik:odjava' %}">
+    {% csrf_token %}
+    <button class="rounded-lg border px-5 py-3 text-lg" type="submit">{% translate "Odjava" %}</button>
+  </form>
+</div>
+{% endblock %}

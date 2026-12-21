@@ -1,7 +1,10 @@
 """Glavni URL-ovi projekta: koja adresa vodi na koji pogled."""
 
+from functools import partial
+
 from django.contrib import admin
 from django.urls import include, path
+from django.views import defaults
 
 from jezgra import views as jezgra
 
@@ -14,4 +17,9 @@ urlpatterns = [
     path("aktivacija/", include("aktivacija.urls")),
     path("", include("pristup.urls")),
     path("", include("knjiga.urls")),
+    path("partner/", include("partneri.urls")),
 ]
+
+# Vlastite stranice grešaka (P-38). Predložak 500 ne koristi bazu ni base.html.
+handler404 = partial(defaults.page_not_found, template_name="greske/404.html")
+handler500 = partial(defaults.server_error, template_name="greske/500.html")
