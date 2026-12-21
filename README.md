@@ -137,6 +137,8 @@ tek u 3.14.
 | `pristup/` | javni dio: `/g/<KOD>/`, zaključani ekran, lozinka groba, pamćenje uređaja, ograničenje pokušaja |
 | `vlasnik/` | vlasnički dio: prijava linkom na e-mail, popis grobova |
 | `aktivacija/` | čarobnjak za aktivaciju pločice: aktivacijski kod → grob i lozinka → prvi pokojnik → slike |
+| `knjiga/` | knjiga sjećanja s odobravanjem i gumb „Prijavi” (prijave sadržaja u adminu) |
+| `partneri/` | mjesečni izvještaj o aktivacijama (admin) i pregled za partnera (`/partner/`) |
 | `templates/` | svi HTML predlošci (`base.html` je okvir za sve stranice) |
 | `static/` | CSS, JavaScript, slike i fontovi koji se poslužuju pregledniku |
 | `tailwind/ulaz.css` | izvorni Tailwind CSS i tema (boje, fontovi) |

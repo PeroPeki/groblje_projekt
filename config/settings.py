@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "knjiga",
     "vlasnik",
     "aktivacija",
+    "partneri",
 ]
 
 MIDDLEWARE = [
