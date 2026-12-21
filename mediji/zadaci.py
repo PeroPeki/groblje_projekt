@@ -42,4 +42,6 @@ def ocisti_nedovrsene():
 
 def obradi(medij_id):
     """Obrada poslane slike ili videa (P-29, P-30)."""
-    log.info("Medij %s čeka obradu.", medij_id)
+    from .obrada import obradi_medij
+
+    return obradi_medij(medij_id)
