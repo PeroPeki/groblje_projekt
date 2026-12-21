@@ -221,6 +221,9 @@ class VlasnickiDioBaza(TestCase):
         cls.borisov_srodnik = Srodnik.objects.create(
             pokojnik=cls.borisov_pokojnik, vrsta_srodstva="sin", ime_i_prezime="Luka Primjerić", pristanak_na_prikaz=True
         )
+        cls.borisov_zahtjev = ZahtjevZaPristup.objects.create(
+            grob=cls.borisov_grob, ime="Rođak Primjerić", email="rodjak@example.com"
+        )
 
     def setUp(self):
         self.client.force_login(self.ana)
@@ -242,6 +245,8 @@ class DozvoleTest(VlasnickiDioBaza):
         srodnik = Srodnik.objects.filter(pokojnik__grob__plocica__kod=kod).first()
         p = pokojnik.pk if pokojnik else 999999
         s = srodnik.pk if srodnik else 999999
+        zahtjev = ZahtjevZaPristup.objects.filter(grob__plocica__kod=kod).first()
+        z = zahtjev.pk if zahtjev else 999999
         novi_pokojnik = {"ime": "Uljez", "prezime": "Uljezić"}
         zivuci = {"vrsta_srodstva": "sin", "vrsta_osobe": "ziva", "ime_i_prezime": "Uljez", "pristanak_na_prikaz": "on"}
         return [
@@ -266,6 +271,9 @@ class DozvoleTest(VlasnickiDioBaza):
             ("post", f"/vlasnik/{kod}/postavke/odjavi-uredjaje/", {}),
             ("post", f"/vlasnik/{kod}/postavke/javni-prikaz/", {"javni_prikaz": "da", "potvrda": "da"}),
             ("post", f"/vlasnik/{kod}/postavke/obiteljski-link/ponisti/", {}),
+            ("get", f"/vlasnik/{kod}/zahtjevi/", {}),
+            ("post", f"/vlasnik/{kod}/zahtjevi/{z}/odobri/", {}),
+            ("post", f"/vlasnik/{kod}/zahtjevi/{z}/odbij/", {}),
         ]
 
     def test_popis_pokriva_sve_vlasnicke_urlove(self):
@@ -283,6 +291,8 @@ class DozvoleTest(VlasnickiDioBaza):
             Grob.objects.filter(pk=self.borisov_grob.pk).values().get(),
             list(Pokojnik.objects.filter(grob=self.borisov_grob).values()),
             list(Srodnik.objects.filter(pokojnik__grob=self.borisov_grob).values()),
+            list(ZahtjevZaPristup.objects.filter(grob=self.borisov_grob).values()),
+            list(self.borisov_grob.obiteljski_linkovi.values()),
         )
 
     def test_drugi_korisnik_na_svakom_urlu_dobiva_404_i_nista_ne_mijenja(self):
@@ -292,6 +302,7 @@ class DozvoleTest(VlasnickiDioBaza):
                 odgovor = getattr(self.client, metoda)(adresa, podaci)
                 self.assertEqual(odgovor.status_code, 404)
         self.assertEqual(self.snimka_borisova_groba(), prije)
+        self.assertEqual(mail.outbox, [])
 
     def test_nepostojeci_grob_izgleda_isto_kao_tudji(self):
         for metoda, adresa, podaci in self.vlasnicki_urlovi("ZZZZZ9"):

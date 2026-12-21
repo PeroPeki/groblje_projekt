@@ -1,0 +1,14 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}Poštovani,
+
+{{ ime }} traži pristup stranici „{{ naziv_groba }}”.{% endblocktranslate %}
+{% if poruka %}
+{% translate "Poruka:" %}
+{{ poruka }}
+{% endif %}
+{% blocktranslate %}Zahtjev možete odobriti ili odbiti u vlasničkom dijelu. Ako ga odobrite, posjetitelju ćemo e-mailom poslati obiteljski link. Ako ga odbijete, posjetitelj ne dobiva obavijest.
+
+{{ link_zahtjeva }}
+
+Ako ne poznajete tu osobu, zahtjev slobodno odbijte.
+
+Vječna spomen{% endblocktranslate %}{% endautoescape %}

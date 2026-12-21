@@ -97,6 +97,10 @@ Ista evidencija broji i poslane linkove za prijavu (vrsta `prijava`, najviše 3 
 e-mail u 15 minuta). Kao cilj se sprema otisak adrese s ključem (HMAC), a ne sama adresa. S jedne IP adrese
 prolazi najviše 10 zahtjeva u 15 minuta.
 
+Vrsta `zahtjev` broji poslane zahtjeve za pristup (P-24): najviše 3 s iste IP adrese
+za isti grob i 20 po grobu u 24 sata (pomični prozor, ne kalendarski dan). Cilj je ID
+groba. Zahtjevi koje odbije polje-mamac (honeypot) ne spremaju se i ne broje.
+
 ## Ključne odluke
 
 - **Jedan QR po grobu** (odluka 4). `Plocica` i `Grob` su vezani jedan-na-jedan, a u grobu može biti više pokojnika. Pločica postoji prije groba: izrađuje se u seriji, a grob nastaje tek kad je obitelj aktivira.

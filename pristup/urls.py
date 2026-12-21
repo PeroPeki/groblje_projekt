@@ -20,6 +20,7 @@ urlpatterns = [
     re_path(rf"^g/{KOD}/$", views.grob, name="grob"),
     re_path(rf"^g/{KOD}/{POKOJNIK}/$", views.profil, name="profil"),
     re_path(rf"^g/{KOD}/o/{TOKEN}/$", views.obiteljski_link, name="obiteljski_link"),
+    re_path(rf"^g/{KOD}/zahtjev/$", views.zahtjev, name="zahtjev"),
     # Svi ostali zapisi (/G/... iz QR koda, mala slova, bez kose crte) preusmjeravaju
     # se na kanonsku adresu. Django uzorci razlikuju velika i mala slova, zato [gG].
     re_path(rf"^[gG]/{KOD_BILO_KAKO}/?$", views.na_kanonsku_adresu),
