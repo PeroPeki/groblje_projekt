@@ -1726,7 +1726,7 @@ Udoban admin, izvoz groba, mjesečni izvještaj i pregled za partnera.
 **Procjena:** 4–5 sati.
 
 ### P-38 Pregled za partnera
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** korisnik povezan s partnerom prijavljuje se linkom na e-mail i na `/partner/` vidi broj pločica na zalihi, aktiviranih pločica, aktivacije po mjesecima i mjesečni izvještaj s CSV-om, i to samo za svog partnera.
 
