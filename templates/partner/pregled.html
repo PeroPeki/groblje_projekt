@@ -21,8 +21,12 @@
 
   <section class="space-y-2">
     <h2 class="text-xl font-semibold">{% translate "Aktivacije u zadnjih 12 mjeseci" %}</h2>
+    {% if not aktivirane %}
+      <p>{% translate "Još nijedna pločica nije aktivirana. Aktivacija se ovdje vidi čim je obitelj napravi." %}</p>
+    {% endif %}
     <table class="w-full text-left">
-      <thead><tr><th>{% translate "Mjesec" %}</th><th>{% translate "Aktivacije" %}</th></tr></thead>
+      <caption class="sr-only">{% translate "Broj aktivacija po mjesecima" %}</caption>
+      <thead><tr><th scope="col">{% translate "Mjesec" %}</th><th scope="col">{% translate "Aktivacije" %}</th></tr></thead>
       <tbody>
         {% for m in mjeseci %}
           <tr>

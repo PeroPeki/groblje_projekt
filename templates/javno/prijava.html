@@ -36,13 +36,14 @@
       {% else %}
         <div class="space-y-1">
           {% if polje.name == "razlog" %}
-            <fieldset class="space-y-2"><legend class="font-semibold">{{ polje.label }}</legend>{{ polje }}</fieldset>
+            <fieldset class="space-y-2"{% if polje.aria_describedby %} aria-describedby="{{ polje.aria_describedby }}"{% endif %}><legend class="font-semibold">{{ polje.label }}</legend>{{ polje }}</fieldset>
           {% else %}
             <label class="block font-semibold" for="{{ polje.id_for_label }}">{{ polje.label }}</label>
             {{ polje }}
           {% endif %}
-          {% if polje.help_text %}<p class="text-base">{{ polje.help_text }}</p>{% endif %}
-          {% for g in polje.errors %}<p class="font-semibold text-red-800" role="alert">{{ g }}</p>{% endfor %}
+          {# id-evi su oni koje Django sam upisuje u aria-describedby polja. #}
+          {% if polje.help_text %}<p class="text-base" id="{{ polje.auto_id }}_helptext">{{ polje.help_text }}</p>{% endif %}
+          {% if polje.errors %}<div id="{{ polje.auto_id }}_error">{% for g in polje.errors %}<p class="font-semibold text-red-800" role="alert">{{ g }}</p>{% endfor %}</div>{% endif %}
         </div>
       {% endif %}
     {% endfor %}

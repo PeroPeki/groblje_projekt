@@ -26,11 +26,11 @@
             <div class="flex flex-wrap gap-2">
               <form method="post" action="{% url 'vlasnik:zahtjev_odobri' kod=kod zahtjev_id=zahtjev.pk %}">
                 {% csrf_token %}
-                <button class="rounded-lg bg-gray-900 px-5 py-3 text-lg text-white" type="submit">{% translate "Pošalji obiteljski link" %}</button>
+                <button class="rounded-lg bg-gray-900 px-5 py-3 text-lg text-white" type="submit">{% translate "Pošalji obiteljski link" %}<span class="sr-only">: {{ zahtjev.ime }}</span></button>
               </form>
               <form method="post" action="{% url 'vlasnik:zahtjev_odbij' kod=kod zahtjev_id=zahtjev.pk %}">
                 {% csrf_token %}
-                <button class="rounded-lg border px-5 py-3 text-lg" type="submit">{% translate "Odbij" %}</button>
+                <button class="rounded-lg border px-5 py-3 text-lg" type="submit">{% translate "Odbij" %}<span class="sr-only">: {{ zahtjev.ime }}</span></button>
               </form>
             </div>
           </li>

@@ -7,7 +7,7 @@ samo unutar groba iz dekoratora, nikad samo po ID-u iz adrese.
 from django import forms
 from django.contrib import messages
 from django.db import transaction
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -31,6 +31,9 @@ def _medij(grob, medij_id):
     )
 
 
+U_OBRADI = (Medij.Status.CEKA_UPLOAD, Medij.Status.U_OBRADI)
+
+
 def kontekst_popisa(grob, pokojnik):
     mediji = list(pokojnik.mediji.all())
     return {
@@ -38,20 +41,42 @@ def kontekst_popisa(grob, pokojnik):
         "kod": grob.plocica.kod,
         "pokojnik": pokojnik,
         "mediji": mediji,
-        "ima_u_obradi": any(
-            m.status in (Medij.Status.CEKA_UPLOAD, Medij.Status.U_OBRADI) for m in mediji
-        ),
+        "ima_u_obradi": any(m.status in U_OBRADI for m in mediji),
         "iskoristenost": iskoristenost(grob),
     }
 
 
 @vlasnik_groba
 def popis(request, grob, pokojnik_id):
-    """Mediji jednog pokojnika. HTMX svakih 5 s osvježava samo popis."""
+    """Mediji jednog pokojnika. HTMX ga osvježava nakon svakog slanja (medij-poslan)."""
     kontekst = kontekst_popisa(grob, _pokojnik(grob, pokojnik_id))
     if request.htmx:
         return render(request, "vlasnik/_mediji.html", kontekst)
     return render(request, "vlasnik/mediji.html", kontekst)
+
+
+@vlasnik_groba
+def redak(request, grob, medij_id):
+    """Jedan redak medija u obradi; HTMX ga traži svakih 5 s dok obrada traje.
+
+    Osvježava se samo taj redak, a ne cijeli popis, da se ne izbriše opis koji
+    vlasnik upravo piše u drugom retku. Kad obrada završi, odgovor uz redak nosi
+    i novu traku iskorištenosti i kratku obavijest za čitače zaslona (hx-swap-oob).
+    """
+    medij = Medij.objects.select_related("pokojnik").filter(pk=medij_id, pokojnik__grob=grob).first()
+    if not request.htmx:
+        # Otvoreno izravno u pregledniku: cijela stranica s popisom medija tog pokojnika.
+        if medij is None:
+            raise Http404
+        return render(request, "vlasnik/mediji.html", kontekst_popisa(grob, medij.pokojnik))
+    if medij is None:
+        # Obrisan u međuvremenu (npr. u drugoj kartici): 286 HTMX-u kaže da prestane
+        # osvježavati, a prazan odgovor uklanja redak. Isto i za medij drugog groba.
+        return HttpResponse(status=286)
+    kontekst = {"kod": grob.plocica.kod, "medij": medij, "osvjezeno": medij.status not in U_OBRADI}
+    if kontekst["osvjezeno"]:
+        kontekst["iskoristenost"] = iskoristenost(grob)
+    return render(request, "vlasnik/_medij_redak.html", kontekst)
 
 
 @vlasnik_groba
@@ -142,7 +167,8 @@ def obrisi(request, grob, medij_id):
     medij = _medij(grob, medij_id)
     if request.method == "POST":
         pokojnik_id = medij.pokojnik_id
+        je_video = medij.vrsta == Medij.Vrsta.VIDEO
         medij.delete()
-        messages.success(request, _("Obrisano."))
+        messages.success(request, _("Video je obrisan.") if je_video else _("Slika je obrisana."))
         return redirect("vlasnik:mediji", kod=grob.plocica.kod, pokojnik_id=pokojnik_id)
     return render(request, "vlasnik/medij_brisanje.html", {"grob": grob, "kod": grob.plocica.kod, "medij": medij})

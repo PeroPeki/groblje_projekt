@@ -8,6 +8,8 @@
 {% block sadrzaj %}
 <div class="p-6 space-y-6 text-lg">
   <p><a class="underline" href="{% url 'pristup:profil' kod=kod pokojnik_id=pokojnik.pk %}">{{ pokojnik.ime }} {{ pokojnik.prezime }}</a></p>
-  {% include "javno/_knjiga_forma.html" %}
+  {% if poslano %}<h1 class="sr-only">{% translate "Knjiga sjećanja" %}</h1>{% endif %}
+  {# Ovdje je naslov forme jedini naslov stranice, pa je h1 (izgled je isti). #}
+  {% include "javno/_knjiga_forma.html" with razina_naslova=1 %}
 </div>
 {% endblock %}

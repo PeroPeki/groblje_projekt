@@ -11,7 +11,8 @@
      data-tekst-slanje="{% translate 'slanje' %}"
      data-tekst-obrada="{% translate 'poslano, u obradi' %}"
      data-tekst-greska="{% translate 'slanje nije uspjelo, pokušajte ponovno' %}">
-  <label class="block w-full cursor-pointer rounded-lg bg-gray-900 px-5 py-3 text-center text-lg text-white">
+  {# Polje je skriveno (sr-only), pa okvir fokusa za tipkovnicu crta oznaka koja ga sadrži. #}
+  <label class="block w-full cursor-pointer rounded-lg bg-gray-900 px-5 py-3 text-center text-lg text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gray-900">
     {% translate "Dodaj slike ili video" %}
     <input class="sr-only" type="file" accept="image/*,video/*" multiple>
   </label>

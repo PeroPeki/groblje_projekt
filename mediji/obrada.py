@@ -54,7 +54,9 @@ def obradi_sliku(izvor) -> tuple[bytes, bytes, int, int]:
     try:
         with Image.open(izvor, formats=FORMATI_SLIKE) as slika:
             if slika.width * slika.height > MAX_PIKSELA:
-                raise GreskaObrade(_("Slika je prevelika."), obrisi_izvornik=True)
+                raise GreskaObrade(
+                    _("Slika je prevelika. Smanjite je ili pošaljite drugu sliku."), obrisi_izvornik=True
+                )
             slika = ImageOps.exif_transpose(slika)  # ispravna orijentacija
             ima_prozirnost = slika.mode in ("RGBA", "LA", "PA") or "transparency" in slika.info
             slika = slika.convert("RGBA" if ima_prozirnost else "RGB")
@@ -73,7 +75,9 @@ def obradi_sliku(izvor) -> tuple[bytes, bytes, int, int]:
     except GreskaObrade:
         raise
     except (Image.DecompressionBombError, Image.DecompressionBombWarning) as greska:
-        raise GreskaObrade(_("Slika je prevelika."), obrisi_izvornik=True) from greska
+        raise GreskaObrade(
+            _("Slika je prevelika. Smanjite je ili pošaljite drugu sliku."), obrisi_izvornik=True
+        ) from greska
     except Exception as greska:
         # Izvornik ostaje za ponovni pokušaj (npr. nakon nadogradnje Pillowa).
         raise GreskaObrade(

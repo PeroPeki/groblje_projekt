@@ -9,6 +9,8 @@
 {% block sadrzaj %}
 <div class="p-6 space-y-4 text-lg">
   <p><a class="underline" href="{% url 'pristup:profil' kod=kod pokojnik_id=pokojnik.pk %}">{% blocktranslate with ime=pokojnik %}Natrag na profil: {{ ime }}{% endblocktranslate %}</a></p>
+  {# Naslov samo za čitače zaslona: stranica ima jedan h1, a izgled ostaje isti. #}
+  <h1 class="sr-only">{% blocktranslate with ime=pokojnik %}{{ ime }}: slika {{ redni_broj }} od {{ ukupno }}{% endblocktranslate %}</h1>
   <figure class="space-y-2">
     <img class="w-full rounded" src="{{ slika.datoteka.url }}"
          {% if slika.sirina and slika.visina %}width="{{ slika.sirina }}" height="{{ slika.visina }}"{% endif %}
