@@ -13,6 +13,8 @@ urlpatterns = [
     path("", jezgra.pocetna, name="pocetna"),
     path("htmx-proba/", jezgra.htmx_proba, name="htmx_proba"),
     path("robots.txt", jezgra.robots_txt, name="robots_txt"),
+    # Prije admin.site.urls: prijava u admin s ograničenjem pokušaja (sigurnosni pregled, S-2).
+    path("admin/login/", jezgra.prijava_administratora, name="prijava_administratora"),
     path("admin/", admin.site.urls),
     path("vlasnik/", include("vlasnik.urls")),
     path("aktivacija/", include("aktivacija.urls")),

@@ -89,6 +89,7 @@ def grob(request, kod):
     pokojnici = list(grob.pokojnici.all())
     if len(pokojnici) == 1:
         return redirect("pristup:profil", kod=kod, pokojnik_id=pokojnici[0].pk)
+    mediji.oznaci_profilne(pokojnici)  # pokojnik.vidljiva_profilna (Medij ili None)
     return render(request, "javno/grob.html", {"grob": grob, "kod": kod, "pokojnici": pokojnici})
 
 
@@ -254,6 +255,10 @@ def zahtjev(request, kod):
     return render(request, "javno/zahtjev.html", kontekst, status=status)
 
 
+# Kao profil: privatni sadržaj se ne sprema u predmemoriju, a lozinka sa
+# zaključanog ekrana ne ide u izvještaj o grešci.
+@sensitive_post_parameters("lozinka")
+@never_cache
 def slika(request, kod, pokojnik_id, medij_id):
     """Veliki prikaz jedne slike s „Prethodna” i „Sljedeća” (P-31), bez JavaScripta."""
     grob = get_object_or_404(AKTIVIRANI_GROBOVI, plocica__kod=kod)
