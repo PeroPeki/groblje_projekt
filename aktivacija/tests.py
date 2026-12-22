@@ -180,10 +180,11 @@ class Korak2Test(TestCase):
         self.assertNotIn("obitelj-probic", grob.lozinka_hash)
         self.assertTrue(grob.provjeri_lozinku("obitelj-probic"))
 
-    def test_novi_korisnik_je_odmah_prijavljen_i_ima_pristup_grobu(self):
+    def test_novi_korisnik_nastaje_bez_lozinke_i_bez_prijave(self):
+        # S-6: nakon aktivacije nitko se ne prijavljuje automatski (vidi tests_s6.py).
         self.aktiviraj()
         korisnik = Korisnik.objects.get(email="unuka@example.com")
-        self.assertEqual(int(self.client.session["_auth_user_id"]), korisnik.pk)
+        self.assertNotIn("_auth_user_id", self.client.session)
         self.assertEqual(korisnik.username, "unuka@example.com")
         self.assertFalse(korisnik.has_usable_password())
 
@@ -202,29 +203,14 @@ class Korak2Test(TestCase):
         # Čarobnjak se ipak može dovršiti.
         self.assertEqual(self.client.get("/aktivacija/K7M4QX/pokojnik/").status_code, 200)
 
-    def test_adresa_administratora_ili_iskljucenog_racuna_se_odbija(self):
-        Korisnik.objects.create(username="admin", email="admin@example.com", is_staff=True, is_superuser=True)
-        Korisnik.objects.create(username="stari", email="stari@example.com", is_active=False)
-        for email in ("admin@example.com", "stari@example.com"):
-            with self.subTest(email=email):
-                odgovor = self.aktiviraj(email=email)
-                self.assertContains(odgovor, "Ovu adresu nije moguće koristiti.")
-                self.assertNotIn("_auth_user_id", self.client.session)
-        self.assertEqual(Grob.objects.count(), 0)
-        self.plocica.refresh_from_db()
-        self.assertEqual(self.plocica.status, Plocica.Status.NEAKTIVIRANA)
-
-    def test_dodavanje_groba_postojecem_racunu_odjavljuje_njegove_stare_prijave(self):
-        # Netko je ranije otvorio račun na tuđu adresu i ostao prijavljen (30 dana).
-        zrtva = Korisnik(username="unuka@example.com", email="unuka@example.com")
-        zrtva.set_unusable_password()
-        zrtva.save()
-        napadac = self.client_class()
-        napadac.force_login(zrtva)
-        self.assertEqual(napadac.get("/vlasnik/").status_code, 200)
-
-        self.aktiviraj()  # prava vlasnica aktivira svoju pločicu istom adresom
-        self.assertEqual(napadac.get("/vlasnik/").status_code, 302)  # stara prijava više ne vrijedi
+    def test_adresa_administratora_ne_postaje_kontakt(self):
+        # S-6: bez posebne poruke; grob dobiva kontakt na čekanju (vidi tests_s6.py).
+        admin = Korisnik.objects.create(username="admin", email="admin@example.com", is_staff=True, is_superuser=True)
+        with self.assertLogs("aktivacija.servis", level="WARNING"):
+            odgovor = self.aktiviraj(email="admin@example.com")
+        self.assertRedirects(odgovor, "/aktivacija/K7M4QX/pokojnik/")
+        self.assertNotEqual(Grob.objects.get().kontakt_za_prijavu, admin)
+        self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_prijavljeni_vlasnik_ostaje_prijavljen_kad_sebi_doda_drugi_grob(self):
         vlasnica = Korisnik(username="unuka@example.com", email="unuka@example.com")
@@ -237,10 +223,11 @@ class Korak2Test(TestCase):
         self.assertContains(self.client.get("/aktivacija/K7M4QX/gotovo/"), "Uredi sadržaj")
 
     def test_zauzeto_korisnicko_ime_ne_rusi_aktivaciju(self):
-        Korisnik.objects.create(username="unuka@example.com", email="druga-adresa@example.com")
-        odgovor = self.aktiviraj()
-        self.assertContains(odgovor, "Ovu adresu nije moguće koristiti.")
-        self.assertEqual(Grob.objects.count(), 0)
+        drugi = Korisnik.objects.create(username="unuka@example.com", email="druga-adresa@example.com")
+        with self.assertLogs("aktivacija.servis", level="WARNING"):
+            odgovor = self.aktiviraj()
+        self.assertRedirects(odgovor, "/aktivacija/K7M4QX/pokojnik/")
+        self.assertNotEqual(Grob.objects.get().kontakt_za_prijavu, drugi)
 
     def test_naziv_groba_je_jedan_red_teksta(self):
         self.aktiviraj(naziv="Obitelj\r\nProbić   Horvat")
@@ -380,11 +367,11 @@ class Korak3i4Test(TestCase):
         self.assertEqual(Pokojnik.objects.count(), 0)
 
     def test_gumb_za_uredjivanje_vidi_samo_tko_je_prijavljen_kao_kontakt(self):
-        self.assertContains(self.client.get("/aktivacija/K7M4QX/gotovo/"), "Uredi sadržaj")
-        self.client.logout()  # oznaka čarobnjaka nestaje s odjavom, pa je vraćamo ručno
-        sesija = self.client.session
-        sesija["aktivacija_grob"] = {"grob_id": Grob.objects.get().pk, "vrijeme": time.time()}
-        sesija.save()
+        # Nakon aktivacije nitko nije prijavljen (S-6), pa gumba nema.
+        self.assertNotContains(self.client.get("/aktivacija/K7M4QX/gotovo/"), "Uredi sadržaj")
+        kontakt = self.client_class()
+        kontakt.force_login(Korisnik.objects.get(email="unuka@example.com"))
+        self.assertContains(kontakt.get("/aktivacija/K7M4QX/gotovo/"), "Uredi sadržaj")
         self.client.force_login(Korisnik.objects.create(username="netko", email="netko@example.com"))
         sesija = self.client.session
         sesija["aktivacija_grob"] = {"grob_id": Grob.objects.get().pk, "vrijeme": time.time()}

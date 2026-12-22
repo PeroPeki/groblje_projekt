@@ -248,6 +248,8 @@ OGRANICENJA_POKUSAJA = {
     # Prijava u /admin/ (sigurnosni pregled, S-2): 5 pogrešnih s iste IP adrese za isto ime
     # u 15 minuta, 10 s iste adrese za bilo koja imena, 20 za isto ime s bilo koje adrese u sat.
     "admin": {"po_ip": (5, 15), "po_cilju": (20, 60), "po_ip_ukupno": (10, 15)},
+    # Korak 2 aktivacije (S-6): broji se svako slanje, 10 s iste IP adrese i 20 za istu pločicu u sat.
+    "aktivacija_korak2": {"po_ip": (10, 60), "po_cilju": (20, 60)},
 }
 
 # Na hostingu je aplikacija iza posrednika (proxyja), pa se IP adresa posjetitelja

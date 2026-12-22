@@ -112,6 +112,10 @@ Vrsta `admin` broji pogrešne prijave u `/admin/login/` (sigurnosni pregled, S-2
 otisak korisničkog imena s ključem, a granice su 5 s iste IP adrese za isto ime u 15 minuta,
 10 s iste adrese za bilo koja imena u 15 minuta i 20 za isto ime u sat vremena.
 
+Vrsta `aktivacija_korak2` broji svako slanje koraka 2 aktivacije (sigurnosni pregled, S-6),
+i ispravno i neispravno: cilj je kod pločice, a granice su 10 s iste IP adrese i 20 za istu
+pločicu u sat vremena.
+
 Vrsta `zahtjev` broji poslane zahtjeve za pristup (P-24): najviše 3 s iste IP adrese
 za isti grob i 20 po grobu u 24 sata (pomični prozor, ne kalendarski dan). Cilj je ID
 groba. Zahtjevi koje odbije polje-mamac (honeypot) ne spremaju se i ne broje.
@@ -119,7 +123,7 @@ groba. Zahtjevi koje odbije polje-mamac (honeypot) ne spremaju se i ne broje.
 ## Ključne odluke
 
 - **Jedan QR po grobu** (odluka 4). `Plocica` i `Grob` su vezani jedan-na-jedan, a u grobu može biti više pokojnika. Pločica postoji prije groba: izrađuje se u seriji, a grob nastaje tek kad je obitelj aktivira.
-- **Vlasnik i kontakt za prijavu su odvojeni** (odluka 19). `vlasnik_ime` je osoba iz evidencije uprave groblja, a `kontakt_za_prijavu` je korisnički račun koji se prijavljuje e-mailom. To ne mora biti ista osoba, npr. kad vlasnik nema e-mail pa grobom upravlja unuka.
+- **Vlasnik i kontakt za prijavu su odvojeni** (odluka 19). `vlasnik_ime` je osoba iz evidencije uprave groblja, a `kontakt_za_prijavu` je korisnički račun koji se prijavljuje e-mailom. To ne mora biti ista osoba, npr. kad vlasnik nema e-mail pa grobom upravlja unuka. Ako je u aktivaciji upisana adresa administratora, osoblja ili isključenog računa, grob dobiva isključeni račun `kontakt-na-cekanju@vjecnaspomen.invalid` (`aktivacija.servis.KONTAKT_NA_CEKANJU`) i bilješku u `napomena`; pravi kontakt postavlja administrator (S-6).
 - **Partner je i na seriji i na grobu** (odluka 15). Serija određuje kojem je partneru pločica dodijeljena. Pri aktivaciji se partner kopira na grob, pa obračun ostaje točan čak i kad se serija kasnije ispravlja.
 - **Tajne su samo hashirane.** Aktivacijski kod i lozinka groba spremaju se preko Djangovog `make_password`, a čitljiv aktivacijski kod postoji samo u ZIP-u koji se preuzme pri stvaranju serije. Token obiteljskog linka ima 32 bajta slučajnosti i ne prikazuje se u adminu.
 - **Živući srodnici imaju samo ime** (odluka 3a, GDPR). Ograničenje u bazi traži da srodnik ima **ili** povezanog pokojnika **ili** ime živuće osobe. Za živuće osobe nema polja za datum rođenja, kontakt ni sliku.
