@@ -141,6 +141,22 @@ drugi korisnik i pada ako netko doda adresu, a ne doda je na popis u testu.
 Vlasnik mijenja naziv i lozinku groba, uključuje javni prikaz (uz izričitu potvrdu) i
 odjavljuje zapamćene uređaje. Oznaku grobnog mjesta i ime vlasnika samo vidi.
 
+Superuser ulazi u vlasnički dio svakog groba (usluga „pošaljite nam slike, mi
+postavimo”, P-35). Svaki njegov zahtjev u tuđem grobu bilježi se u log
+`vlasnik.dozvole` (razina WARNING): korisničko ime, ID, kod i ID groba, adresa i vrijeme.
+
+## Administracija (P-35)
+
+- Popis grobova traži se po kodu, nazivu, vlasniku, e-mailu kontakta, oznaci grobnog
+  mjesta i imenu pokojnika. Stupci broj pokojnika, broj slika i minute videa računaju se
+  podupitima u istom upitu kao popis (mediji s greškom se ne broje, kao u kvoti), pa broj
+  upita ne raste s brojem grobova. Superuser uz svaki grob vidi link „Otvori vlasnički dio”.
+- Promjena `kontakt_za_prijavu` traži polje „Razlog promjene i tko je potvrdio” (odluka
+  19). Zapis s vremenom, administratorom, starim i novim kontaktom i razlogom dodaje se na
+  kraj `Grob.napomena`. Administrator ili isključen račun ne može postati kontakt.
+- Mediji: akcija „Ponovno obradi” vraća medij sa statusom `greska` u obradu
+  (pozadinski zadatak `mediji.zadaci.obradi`), ako je izvornik još u pohrani.
+
 ## Aktivacija (P-18 do P-20)
 
 Čarobnjak: aktivacijski kod → podaci groba i lozinka → prvi pokojnik → slike.

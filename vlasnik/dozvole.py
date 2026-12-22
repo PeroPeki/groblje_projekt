@@ -1,13 +1,17 @@
 """Tko smije u vlasnički dio jednog groba."""
 
+import logging
 from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, resolve_url
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
 from jezgra.models import Grob
+
+log = logging.getLogger(__name__)
 
 
 def na_prijavu(request):
@@ -40,6 +44,26 @@ def vlasnik_groba(view):
         grob = get_object_or_404(Grob.objects.select_related("plocica", "partner"), plocica__kod=kod)
         if not (korisnik.is_superuser or grob.kontakt_za_prijavu_id == korisnik.pk):
             raise Http404
+        if grob.kontakt_za_prijavu_id != korisnik.pk:
+            zabiljezi_ulaz_administratora(request, korisnik, grob)
         return view(request, grob, *args, **kwargs)
 
     return omot
+
+
+def zabiljezi_ulaz_administratora(request, korisnik, grob):
+    """Svaki ulaz administratora u tuđi grob ostaje u logu (P-35).
+
+    Razina WARNING, da se zapis vidi i bez posebne postavke LOGGING. Vrijeme je
+    u samoj poruci, jer zadani ispis loga nema vremena.
+    """
+    log.warning(
+        "Administrator %s (id %s) u vlasničkom dijelu tuđeg groba %s (id %s): %s %s u %s",
+        korisnik.get_username(),
+        korisnik.pk,
+        grob.plocica.kod,
+        grob.pk,
+        request.method,
+        request.path,
+        timezone.now().isoformat(timespec="seconds"),
+    )

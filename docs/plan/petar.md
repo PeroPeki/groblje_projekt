@@ -1620,7 +1620,7 @@ Poruke uz odobrenje vlasnika i gumb „Prijavi” na svakom sadržaju.
 Udoban admin, izvoz groba, mjesečni izvještaj i pregled za partnera.
 
 ### P-35 Administracija: pregledi, pretraga i usluga postavljanja sadržaja
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** admin je udoban za svakodnevni rad: brza pretraga groba po kodu, nazivu, vlasniku i e-mailu, pregled potrošnje prostora po grobu, ručna promjena kontakta za prijavu i ulaz u vlasnički dio bilo kojeg groba za uslugu „pošaljite nam slike, mi postavimo”.
 
