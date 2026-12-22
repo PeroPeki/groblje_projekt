@@ -134,6 +134,59 @@ putanje se upisuju u `.env` kao `FFMPEG` i `FFPROBE`.
 - **Klasa se ne primjenjuje:** Tailwind ne prepoznaje klase sastavljene od dijelova (`text-{{ velicina }}`), klasa mora biti napisana cijela. Pomoć: `python manage.py tailwind troubleshoot`.
 - **`DisallowedHost`**: adresa s koje otvaraš stranicu nije u `ALLOWED_HOSTS` u `.env`.
 
+## Produkcija i Docker
+
+Na hostingu (Render ili Railway) aplikacija radi iz Docker slike (`Dockerfile`):
+Python 3.13, ffmpeg, Tailwind CSS i statičke datoteke nastaju pri gradnji, a
+poslužuje ih WhiteNoise. Pri pokretanju `pokreni.sh` izvrši migracije, u pozadini
+pokrene radni proces (`qcluster`) i zatim gunicorn na portu iz `$PORT`.
+
+Lokalna proba (Docker Desktop, PostgreSQL na računalu):
+
+```
+docker build -t vjecnaspomen .
+docker run --rm vjecnaspomen ls -a /app          # u slici nema .env
+docker run --rm --env-file docker.env -p 8000:8000 vjecnaspomen
+```
+
+`docker.env` je zasebna datoteka (nije u Gitu, ne stavljaj je u mapu projekta) s
+varijablama iz `.env.example`. Za lokalnu probu u njoj su `DEBUG=False`,
+`DATABASE_URL=postgres://<korisnik>:<lozinka>@host.docker.internal:5432/<baza>`,
+`ALLOWED_HOSTS=localhost` i, jer lokalno nema HTTPS-a, `SECURE_SSL_REDIRECT=False`,
+`SESSION_COOKIE_SECURE=False`, `CSRF_COOKIE_SECURE=False` i `SECURE_HSTS_SECONDS=0`.
+Na hostingu se te četiri ne upisuju: uz `DEBUG=False` zadano su uključene.
+
+I bez Dockera, `runserver` uz `DEBUG=False` traži da se prije pokrene
+`python manage.py tailwind build` i `python manage.py collectstatic`.
+
+**Varijable na hostingu:** `SECRET_KEY` (novi), `DEBUG=False`, `ALLOWED_HOSTS`,
+`CSRF_TRUSTED_ORIGINS` (s `https://`), `DATABASE_URL`, `IZA_PROXYJA=True`,
+`QR_BAZNI_URL`, `EMAIL_*` i `DEFAULT_FROM_EMAIL`, `PRIJAVE_EMAIL` te `R2_*`.
+`IZA_PROXYJA=True` uključuje i `SECURE_PROXY_SSL_HEADER`, jer proxy hostinga
+javlja da je zahtjev stigao preko HTTPS-a.
+
+**Provjera postavki:** `python manage.py check --deploy` s produkcijskim varijablama.
+Svjesno prihvaćena upozorenja:
+
+- `mediji.W001` dok R2 nije postavljen (bez R2 upload i prikaz medija ne rade uz `DEBUG=False`);
+- `security.W021` (HSTS preload): preload ima smisla tek s vlastitom domenom i
+  HSTS-om od godinu dana, a počinjemo s `SECURE_HSTS_SECONDS=3600`.
+
+Bez `EMAIL_HOST` provjera javlja grešku `mail.E001`, jer bi se e-mailovi samo ispisivali.
+
+**Svjesni kompromis: radni proces u istom servisu kao web.** Za demo `qcluster`
+radi u istom kontejneru kao gunicorn, što štedi trošak drugog servisa. Posljedice:
+obrada videa (ffmpeg) troši memoriju i procesor istog servisa, pa web za to vrijeme
+može biti sporiji; ako se `qcluster` sruši, `pokreni.sh` ga ponovno pokreće, ali
+hosting to ne vidi. Za pravi rad (pilot) radni proces ide u zaseban servis (*Background
+Worker*) iz iste slike, s naredbom `python manage.py qcluster`.
+
+**Logovi bez tajni.** Obiteljski link ima token u adresi (`/g/<KOD>/o/<token>/`), a
+link za prijavu u upitu (`?sesame=…`). gunicorn zato zapisuje samo vrijeme, metodu,
+skraćenu putanju (`/g/K7M4QX/o/***/`), status, veličinu i trajanje, bez IP adrese,
+upita, Referera i kolačića (`gunicorn.conf.py`, `config/dnevnik.py`). Isto vrijedi
+za zapise grešaka 500. Logovi samog hostinga (proxyja) su izvan aplikacije.
+
 ## Testovi
 
 ```

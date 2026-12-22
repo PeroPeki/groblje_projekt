@@ -225,4 +225,4 @@ __marimo__/
 media/
 staticfiles/
 static/css/izlaz.css
-.django_tailwind_cli/
+.django_tailwind_cli/docker.env
