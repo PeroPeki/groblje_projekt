@@ -24,7 +24,7 @@ class PrijavaTest(KnjigaBaza):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
-        cls.slika = Medij.objects.create(pokojnik=cls.pokojnik, vrsta="slika", status="gotov", opis="Na moru")
+        cls.slika = Medij.objects.create(pokojnik=cls.pokojnik, vrsta="slika", status="gotov", datoteka="grobovi/t/slika.webp", slicica="grobovi/t/slicica.webp", opis="Na moru")
         cls.poruka = PorukaSjecanja.objects.create(
             pokojnik=cls.pokojnik, ime_autora="Ivka", tekst="Mir", status="odobrena"
         )
@@ -61,9 +61,9 @@ class PrijavaTest(KnjigaBaza):
         self.assertIsNone(profil.medij)
 
     def test_ne_moze_se_prijaviti_ono_sto_posjetitelj_ne_vidi(self):
-        tudji = Medij.objects.create(pokojnik=self.borisov_pokojnik, vrsta="slika", status="gotov")
+        tudji = Medij.objects.create(pokojnik=self.borisov_pokojnik, vrsta="slika", status="gotov", datoteka="grobovi/t/slika.webp", slicica="grobovi/t/slicica.webp")
         u_obradi = Medij.objects.create(pokojnik=self.pokojnik, vrsta="video", status="u_obradi")
-        skriven = Medij.objects.create(pokojnik=self.pokojnik, vrsta="slika", status="gotov", skriven=True)
+        skriven = Medij.objects.create(pokojnik=self.pokojnik, vrsta="slika", status="gotov", datoteka="grobovi/t/slika.webp", slicica="grobovi/t/slicica.webp", skriven=True)
         na_cekanju = PorukaSjecanja.objects.create(pokojnik=self.pokojnik, ime_autora="A", tekst="B")
         for upit in (
             f"?medij={tudji.pk}",
@@ -152,7 +152,7 @@ class AdminPrijavaTest(KnjigaBaza):
         cls.admin = Korisnik.objects.create(
             username="admin", email="admin@example.com", is_staff=True, is_superuser=True
         )
-        cls.slika = Medij.objects.create(pokojnik=cls.pokojnik, vrsta="slika", status="gotov")
+        cls.slika = Medij.objects.create(pokojnik=cls.pokojnik, vrsta="slika", status="gotov", datoteka="grobovi/t/slika.webp", slicica="grobovi/t/slicica.webp")
         cls.poruka = PorukaSjecanja.objects.create(
             pokojnik=cls.pokojnik, ime_autora="Ivka", tekst="Ružna poruka", status="odobrena"
         )

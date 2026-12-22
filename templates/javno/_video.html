@@ -1,5 +1,24 @@
 {% load i18n %}
-<section>
+{# Videi na profilu (P-31). Varijable iz pogleda profil: kod (str), pokojnik (Pokojnik),               #}
+{#   videi (lista Medij: samo gotovi i neskriveni).                                                        #}
+{# playsinline: bez njega iPhone odmah otvara video preko cijelog zaslona. preload="none": video se ne   #}
+{# preuzima dok ga posjetitelj ne pokrene. Linkovi su potpisani i vrijede sat vremena.                   #}
+<section class="space-y-2">
   <h2 class="text-xl font-semibold">{% translate "Video" %}</h2>
-  <p>{% translate "Video još nije dodan." %}</p>
+  {% if videi %}
+    {% for video in videi %}
+      <figure class="space-y-1">
+        <video class="w-full rounded" controls playsinline preload="none"
+               {% if video.slicica %}poster="{{ video.slicica.url }}"{% endif %}
+               {% if video.sirina and video.visina %}width="{{ video.sirina }}" height="{{ video.visina }}"{% endif %}>
+          <source src="{{ video.datoteka.url }}" type="video/mp4">
+          {% translate "Vaš preglednik ne može prikazati ovaj video." %}
+        </video>
+        {% if video.opis %}<figcaption>{{ video.opis }}</figcaption>{% endif %}
+        <p>{% include "javno/_prijavi_link.html" with medij=video %}</p>
+      </figure>
+    {% endfor %}
+  {% else %}
+    <p>{% translate "Video još nije dodan." %}</p>
+  {% endif %}
 </section>

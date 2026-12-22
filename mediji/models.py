@@ -3,6 +3,8 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from .pohrana import putanja_medija
+
 
 class Medij(models.Model):
     class Vrsta(models.TextChoices):
@@ -28,8 +30,11 @@ class Medij(models.Model):
     kljuc_izvornika = models.CharField(
         _("ključ izvornika"), max_length=300, blank=True, help_text=_("Putanja izvorne datoteke u spremniku.")
     )
-    datoteka = models.FileField(_("obrađena datoteka"), upload_to="mediji/", blank=True)
-    slicica = models.FileField(_("sličica"), upload_to="mediji/slicice/", blank=True)
+    # Ključ je grobovi/<grob_id>/<uuid>.<ext>, bez imena pokojnika (P-26).
+    datoteka = models.FileField(
+        _("obrađena datoteka"), upload_to=putanja_medija, max_length=200, blank=True
+    )
+    slicica = models.FileField(_("sličica"), upload_to=putanja_medija, max_length=200, blank=True)
     velicina_bajtova = models.PositiveBigIntegerField(_("veličina (bajtovi)"), default=0)
     trajanje_sekundi = models.PositiveIntegerField(_("trajanje (s)"), null=True, blank=True)
     sirina = models.PositiveIntegerField(_("širina"), null=True, blank=True)

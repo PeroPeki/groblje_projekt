@@ -62,7 +62,11 @@ erDiagram
   Medij {
     string vrsta
     string status
+    string kljuc_izvornika
     file datoteka
+    file slicica
+    int velicina_bajtova
+    int trajanje_sekundi
     bool skriven
   }
   PorukaSjecanja {
@@ -194,6 +198,23 @@ groba (`pristup.obiteljski_link.aktivni_link`). Poništavanje
 odmah stvara novi. Token (`secrets.token_urlsafe(32)`, 43 znaka) traži se po
 jedinstvenom polju, uvijek zajedno s grobom iz adrese. Kolačić pristupa sadrži ID
 linka, a ne token, pa poništeni link odmah odjavljuje uređaje koji su njime ušli.
+
+### Medij (P-26 do P-31)
+
+- `kljuc_izvornika`: `ulaz/<grob_id>/<uuid>`, poslana datoteka prije obrade. Briše
+  se nakon uspješne obrade (i kad je video predug), a ostaje uz grešku koju vrijedi
+  ponovno pokušati.
+- `datoteka` i `slicica`: `grobovi/<grob_id>/<uuid>.<ext>` (`mediji.pohrana.putanja_medija`),
+  bez imena pokojnika i naziva datoteke od korisnika. Slika: WebP do 2048 px i sličica
+  do 600 px. Video: MP4 do 1280 px, a `slicica` je kadar u WebP-u.
+- `velicina_bajtova`: dok medij čeka upload, prijavljena veličina (rezervira mjesto u
+  kvoti); nakon obrade zbroj obrađenih datoteka.
+- `trajanje_sekundi`: postavlja se pri obradi videa i broji u 20 minuta po grobu.
+- `redoslijed`: novi medij ide na kraj; vlasnik mijenja redoslijed gumbima „Gore” i „Dolje”.
+- Kvote se računaju zbrojem preko svih medija groba osim onih s greškom
+  (`mediji.kvote.iskoristenost`), uz zaključan red groba.
+- Brisanje medija (i pokojnika, kaskadno) briše njegove datoteke iz pohrane nakon commita
+  (`mediji/signali.py`).
 
 ## Mjesečni izvještaj (P-37)
 

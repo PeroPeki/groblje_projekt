@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 {# Varijable: kod (str), grob (Grob), pokojnik (Pokojnik ili None), korak (int), ukupno_koraka (int) #}
-{# Gumb za dodavanje slika dolazi u P-28. Zasad postoji samo „Preskoči”. #}
+{# Upload (P-28) ide na mediji:carobnjak_priprema: ista dozvola kao ovaj korak, pa radi i bez prijave. #}
 
 {% block naslov %}{% translate "Dodajte slike" %}{% endblock %}
 
@@ -9,10 +9,14 @@
 <div class="p-6 space-y-4 text-lg">
   <p>{% blocktranslate %}Korak {{ korak }} od {{ ukupno_koraka }}{% endblocktranslate %}</p>
   <h1 class="text-2xl font-semibold">{% translate "Dodajte slike" %}</h1>
+  {% if pokojnik %}
+    {% url 'mediji:carobnjak_priprema' kod=kod as priprema_url %}
+    {% include "mediji/_upload.html" %}
+  {% endif %}
   <p>{% translate "Slike i video možete dodati i kasnije, kad se prijavite svojom e-mail adresom." %}</p>
-  <a class="block w-full rounded-lg bg-gray-900 px-5 py-3 text-center text-lg text-white"
+  <a class="block w-full rounded-lg border px-5 py-3 text-center text-lg"
      href="{% url 'aktivacija:gotovo' kod=kod %}">
-    {% translate "Preskoči, dodat ću kasnije" %}
+    {% translate "Gotovo, dalje" %}
   </a>
 </div>
 {% endblock %}

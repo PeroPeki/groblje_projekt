@@ -1,0 +1,55 @@
+{% load i18n %}
+{# Jedan medij u vlasničkom popisu (P-31); HTMX ga vraća nakon spremanja opisa.                       #}
+{# Varijable: kod (str), medij (Medij; medij.pokojnik je njegov pokojnik),                              #}
+{#   forma_opisa (OpisForm, samo nakon spremanja), spremljeno (bool, samo nakon spremanja).              #}
+{# Stanja: čeka upload, u obradi, gotov, greška (poruka_greske), skriven (sakrio administrator).        #}
+<li class="rounded-lg border p-3 space-y-3" id="medij-{{ medij.pk }}">
+  {% if medij.status == "gotov" and medij.slicica %}
+    <img class="max-h-40 rounded" src="{{ medij.slicica.url }}" alt="{{ medij.opis }}">
+  {% endif %}
+  <p>
+    {{ medij.get_vrsta_display|capfirst }}{% if medij.trajanje_sekundi and medij.status == "gotov" %} ({{ medij.trajanje_sekundi }} s){% endif %}:
+    <strong>{{ medij.get_status_display }}</strong>
+    {% if medij.pk == medij.pokojnik.profilna_slika_id %}· {% translate "profilna slika" %}{% endif %}
+  </p>
+  {% if medij.skriven %}
+    <p class="text-red-800">{% translate "Ovaj sadržaj sakrio je administrator nakon prijave. Posjetitelji ga ne vide." %}</p>
+  {% endif %}
+  {% if medij.status == "greska" and medij.poruka_greske %}
+    <p class="text-red-800" role="alert">{{ medij.poruka_greske }}</p>
+  {% endif %}
+
+  {% if medij.status == "gotov" %}
+    <form method="post" action="{% url 'vlasnik:medij_opis' kod=kod medij_id=medij.pk %}"
+          hx-post="{% url 'vlasnik:medij_opis' kod=kod medij_id=medij.pk %}" hx-target="closest li" hx-swap="outerHTML"
+          class="space-y-2">
+      {% csrf_token %}
+      <label class="block" for="opis-{{ medij.pk }}">{% translate "Opis (vide ga posjetitelji)" %}</label>
+      <input class="block w-full rounded-lg border p-3" type="text" name="opis" id="opis-{{ medij.pk }}" maxlength="500" value="{{ medij.opis }}">
+      {% if forma_opisa.errors %}<p class="text-red-800" role="alert">{% translate "Opis može imati najviše 500 znakova." %}</p>{% endif %}
+      {% if spremljeno %}<p role="status">{% translate "Opis je spremljen." %}</p>{% endif %}
+      <button class="rounded-lg border px-4 py-2" type="submit">{% translate "Spremi opis" %}</button>
+    </form>
+  {% endif %}
+
+  <div class="flex flex-wrap gap-2">
+    <form method="post" action="{% url 'vlasnik:medij_pomakni' kod=kod medij_id=medij.pk %}"
+          hx-post="{% url 'vlasnik:medij_pomakni' kod=kod medij_id=medij.pk %}" hx-target="#mediji" hx-swap="outerHTML">
+      {% csrf_token %}<input type="hidden" name="smjer" value="gore">
+      <button class="rounded-lg border px-4 py-2" type="submit">{% translate "Gore" %}</button>
+    </form>
+    <form method="post" action="{% url 'vlasnik:medij_pomakni' kod=kod medij_id=medij.pk %}"
+          hx-post="{% url 'vlasnik:medij_pomakni' kod=kod medij_id=medij.pk %}" hx-target="#mediji" hx-swap="outerHTML">
+      {% csrf_token %}<input type="hidden" name="smjer" value="dolje">
+      <button class="rounded-lg border px-4 py-2" type="submit">{% translate "Dolje" %}</button>
+    </form>
+    {% if medij.vrsta == "slika" and medij.status == "gotov" and not medij.skriven and medij.pk != medij.pokojnik.profilna_slika_id %}
+      <form method="post" action="{% url 'vlasnik:medij_profilna' kod=kod medij_id=medij.pk %}"
+            hx-post="{% url 'vlasnik:medij_profilna' kod=kod medij_id=medij.pk %}" hx-target="#mediji" hx-swap="outerHTML">
+        {% csrf_token %}
+        <button class="rounded-lg border px-4 py-2" type="submit">{% translate "Postavi kao profilnu" %}</button>
+      </form>
+    {% endif %}
+    <a class="rounded-lg border border-red-800 px-4 py-2 text-red-800" href="{% url 'vlasnik:medij_obrisi' kod=kod medij_id=medij.pk %}">{% translate "Obriši" %}</a>
+  </div>
+</li>

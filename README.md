@@ -107,6 +107,27 @@ njima mogu vidjeti je u `docs/predlosci.md`.
 
 Na Windowsu vatrozid može pitati za dopuštenje: dopusti pristup za privatne mreže.
 
+### 7. Slike i video lokalno
+
+Bez Cloudflare R2 (`R2_BUCKET` prazan u `.env`) slike i videi spremaju se u mapu
+`media/`, a upload i prikaz rade preko lokalnih potpisanih linkova, samo uz
+`DEBUG=True`. Mediji su uvijek privatni: kako to radi i kako se spaja R2 opisano
+je u `docs/arhitektura.md`.
+
+Slike i videe obrađuje pozadinski radni proces (`django-q2`, red čekanja je u
+bazi, Redis nije potreban). Za rad s medijima zato trebaju **tri terminala**:
+
+```
+python manage.py tailwind watch     # 1. CSS
+python manage.py runserver          # 2. stranica
+python manage.py qcluster           # 3. obrada slika i videa
+```
+
+Bez `qcluster` mediji ostaju „u obradi”. Uspješni i neuspjeli zadaci te dnevni
+raspored (čišćenje starih pokušaja i nedovršenih uploada) vide se u adminu pod
+*Django Q*. Obrada videa traži ffmpeg (`brew install ffmpeg`); ako nije u PATH-u,
+putanje se upisuju u `.env` kao `FFMPEG` i `FFPROBE`.
+
 ### Česti problemi
 
 - **`ModuleNotFoundError: No module named 'django'`**: okruženje nije aktivirano.

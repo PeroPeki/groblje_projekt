@@ -185,6 +185,7 @@ class PrijavaLinkomTest(TestCase):
 
 from jezgra.models import Grob, Partner, Plocica, Pokojnik, SerijaPlocica, Srodnik  # noqa: E402
 from knjiga.models import PorukaSjecanja  # noqa: E402
+from mediji.models import Medij  # noqa: E402
 from pristup.models import ZahtjevZaPristup  # noqa: E402
 
 
@@ -227,6 +228,9 @@ class VlasnickiDioBaza(TestCase):
         cls.borisova_poruka = PorukaSjecanja.objects.create(
             pokojnik=cls.borisov_pokojnik, ime_autora="Susjed", tekst="Počivao u miru."
         )
+        slika = {"vrsta": "slika", "status": "gotov", "datoteka": "grobovi/t/slika.webp", "slicica": "grobovi/t/slicica.webp"}
+        cls.medij = Medij.objects.create(pokojnik=cls.pokojnik, **slika)
+        cls.borisov_medij = Medij.objects.create(pokojnik=cls.borisov_pokojnik, **slika)
 
     def setUp(self):
         self.client.force_login(self.ana)
@@ -252,6 +256,8 @@ class DozvoleTest(VlasnickiDioBaza):
         z = zahtjev.pk if zahtjev else 999999
         poruka = PorukaSjecanja.objects.filter(pokojnik__grob__plocica__kod=kod).first()
         m = poruka.pk if poruka else 999999
+        medij = Medij.objects.filter(pokojnik__grob__plocica__kod=kod).first()
+        d = medij.pk if medij else 999999
         novi_pokojnik = {"ime": "Uljez", "prezime": "Uljezić"}
         zivuci = {"vrsta_srodstva": "sin", "vrsta_osobe": "ziva", "ime_i_prezime": "Uljez", "pristanak_na_prikaz": "on"}
         return [
@@ -283,6 +289,14 @@ class DozvoleTest(VlasnickiDioBaza):
             ("post", f"/vlasnik/{kod}/knjiga/{m}/odobri/", {}),
             ("post", f"/vlasnik/{kod}/knjiga/{m}/odbij/", {}),
             ("post", f"/vlasnik/{kod}/knjiga/{m}/ukloni/", {}),
+            # Mediji (P-28, P-31)
+            ("get", f"/vlasnik/{kod}/pokojnik/{p}/mediji/", {}),
+            ("post", f"/vlasnik/{kod}/mediji/priprema/", {}),
+            ("post", f"/vlasnik/{kod}/mediji/{d}/poslano/", {}),
+            ("post", f"/vlasnik/{kod}/mediji/{d}/opis/", {"opis": "Uljez"}),
+            ("post", f"/vlasnik/{kod}/mediji/{d}/pomakni/", {"smjer": "gore"}),
+            ("post", f"/vlasnik/{kod}/mediji/{d}/profilna/", {}),
+            ("get", f"/vlasnik/{kod}/mediji/{d}/obrisi/", {}),
         ]
 
     def test_popis_pokriva_sve_vlasnicke_urlove(self):
@@ -302,6 +316,7 @@ class DozvoleTest(VlasnickiDioBaza):
             list(Srodnik.objects.filter(pokojnik__grob=self.borisov_grob).values()),
             list(ZahtjevZaPristup.objects.filter(grob=self.borisov_grob).values()),
             list(PorukaSjecanja.objects.filter(pokojnik__grob=self.borisov_grob).values()),
+            list(Medij.objects.filter(pokojnik__grob=self.borisov_grob).values()),
             list(self.borisov_grob.obiteljski_linkovi.values()),
         )
 

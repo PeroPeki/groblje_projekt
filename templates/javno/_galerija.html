@@ -1,5 +1,23 @@
 {% load i18n %}
-<section>
+{# Galerija na profilu (P-31). Varijable iz pogleda profil: kod (str), pokojnik (Pokojnik),          #}
+{#   slike (lista Medij: samo gotove i neskrivene, već filtrirane u pogledu).                         #}
+{# slika.slicica.url i slika.datoteka.url su potpisani linkovi koji vrijede sat vremena: ne spremaj ih. #}
+{# Dodir na sličicu otvara veliki prikaz (javno/slika.html), koji radi i bez JavaScripta.              #}
+<section class="space-y-2">
   <h2 class="text-xl font-semibold">{% translate "Slike" %}</h2>
-  <p>{% translate "Slike još nisu dodane." %}</p>
+  {% if slike %}
+    <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {% for slika in slike %}
+        <li>
+          <a href="{% url 'pristup:slika' kod=kod pokojnik_id=pokojnik.pk medij_id=slika.pk %}">
+            <img class="aspect-square w-full rounded object-cover" src="{{ slika.slicica.url }}"
+                 alt="{% if slika.opis %}{{ slika.opis }}{% else %}{% blocktranslate with broj=forloop.counter %}Slika {{ broj }}{% endblocktranslate %}{% endif %}"
+                 loading="lazy">
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "Slike još nisu dodane." %}</p>
+  {% endif %}
 </section>

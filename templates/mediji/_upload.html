@@ -1,0 +1,21 @@
+{% load i18n static %}
+{# Gumb za slanje slika i videa (P-28). Koriste ga vlasnik/mediji.html i aktivacija/korak_slike.html. #}
+{# Varijable: priprema_url (str), pokojnik (Pokojnik), csrf_token (automatski)                       #}
+{# static/js/upload.js traži: [data-upload] s data-* atributima ispod, input[type=file] unutar njega  #}
+{# i [data-upload-popis] (popis u koji upisuje napredak). Nazive atributa ne mijenjaj.               #}
+<div class="space-y-3" data-upload
+     data-priprema-url="{{ priprema_url }}"
+     data-pokojnik="{{ pokojnik.pk }}"
+     data-csrf="{{ csrf_token }}"
+     data-tekst-priprema="{% translate 'priprema…' %}"
+     data-tekst-slanje="{% translate 'slanje' %}"
+     data-tekst-obrada="{% translate 'poslano, u obradi' %}"
+     data-tekst-greska="{% translate 'slanje nije uspjelo, pokušajte ponovno' %}">
+  <label class="block w-full cursor-pointer rounded-lg bg-gray-900 px-5 py-3 text-center text-lg text-white">
+    {% translate "Dodaj slike ili video" %}
+    <input class="sr-only" type="file" accept="image/*,video/*" multiple>
+  </label>
+  <p class="text-base">{% translate "Slika do 30 MB, video do 5 minuta i 1 GB." %}</p>
+  <ul class="space-y-1 text-base" data-upload-popis aria-live="polite"></ul>
+</div>
+<script src="{% static 'js/upload.js' %}" defer></script>

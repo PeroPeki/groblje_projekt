@@ -20,6 +20,7 @@
 
   {% if pokojnik %}
     {% include "vlasnik/_srodnici.html" %}
+    <p><a class="underline" href="{% url 'vlasnik:mediji' kod=kod pokojnik_id=pokojnik.pk %}">{% translate "Slike i video" %}</a></p>
     <p><a class="underline" href="{% url 'pristup:profil' kod=kod pokojnik_id=pokojnik.pk %}">{% translate "Pogledaj profil kako ga vide posjetitelji" %}</a></p>
     <p><a class="underline text-red-800" href="{% url 'vlasnik:pokojnik_obrisi' kod=kod pokojnik_id=pokojnik.pk %}">{% translate "Obriši ovaj profil" %}</a></p>
   {% endif %}

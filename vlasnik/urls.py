@@ -1,6 +1,7 @@
 from django.urls import path, re_path
 
 from knjiga import vlasnik as knjiga
+from mediji import vlasnik as mediji
 from pristup.urls import KOD
 
 from . import pokojnici, views, zahtjevi
@@ -11,6 +12,7 @@ ID = r"(?P<pokojnik_id>[0-9]{1,9})"
 SRODNIK = r"(?P<srodnik_id>[0-9]{1,9})"
 ZAHTJEV = r"(?P<zahtjev_id>[0-9]{1,9})"
 PORUKA = r"(?P<poruka_id>[0-9]{1,9})"
+MEDIJ = r"(?P<medij_id>[0-9]{1,9})"
 
 urlpatterns = [
     path("", views.popis, name="popis"),
@@ -41,4 +43,12 @@ urlpatterns = [
     re_path(rf"^{KOD}/knjiga/{PORUKA}/odobri/$", knjiga.poruka_odobri, name="poruka_odobri"),
     re_path(rf"^{KOD}/knjiga/{PORUKA}/odbij/$", knjiga.poruka_odbij, name="poruka_odbij"),
     re_path(rf"^{KOD}/knjiga/{PORUKA}/ukloni/$", knjiga.poruka_ukloni, name="poruka_ukloni"),
+    # Mediji (P-28, P-31): pogledi su u mediji/vlasnik.py.
+    re_path(rf"^{KOD}/pokojnik/{ID}/mediji/$", mediji.popis, name="mediji"),
+    re_path(rf"^{KOD}/mediji/priprema/$", mediji.priprema, name="mediji_priprema"),
+    re_path(rf"^{KOD}/mediji/{MEDIJ}/poslano/$", mediji.poslano, name="medij_poslano"),
+    re_path(rf"^{KOD}/mediji/{MEDIJ}/opis/$", mediji.opis, name="medij_opis"),
+    re_path(rf"^{KOD}/mediji/{MEDIJ}/pomakni/$", mediji.pomakni, name="medij_pomakni"),
+    re_path(rf"^{KOD}/mediji/{MEDIJ}/profilna/$", mediji.profilna, name="medij_profilna"),
+    re_path(rf"^{KOD}/mediji/{MEDIJ}/obrisi/$", mediji.obrisi, name="medij_obrisi"),
 ]
