@@ -68,6 +68,7 @@ flowchart LR
 | `mediji` | model `Medij`, pohrana (lokalno ili R2), kvote, upload, obrada slika i videa, prikaz potpisanim linkovima, brisanje datoteka | `pohrana.py`, `kvote.py`, `upload.py`, `obrada.py`, `video.py`, `prikaz.py`, `vlasnik.py`, `zadaci.py`, `signali.py` |
 | `knjiga` | knjiga sjećanja (poruke uz odobrenje vlasnika) i prijave sadržaja | `views.py`, `vlasnik.py`, `prikaz.py`, `admin.py` |
 | `partneri` | mjesečni izvještaj (admin i CSV) i pregled za partnera `/partner/` | `izvjestaji.py`, `admin.py`, `views.py` |
+| `demo_ulaz` | javni demo (samo uz `DEMO_ULAZ=True`): stranica `/demo/`, ulaz kao demo vlasnik ili partner bez e-maila, zaštita demo grobova, traka „Ovo je demo”, dnevno vraćanje demoa | `views.py`, `racuni.py`, `middleware.py`, `zadaci.py` |
 
 Adrese:
 
@@ -78,6 +79,7 @@ Adrese:
 | `/vlasnik/...` | kontakt za prijavu (i superuser) | `vlasnik`, a za medije i knjigu pogledi iz `mediji/vlasnik.py` i `knjiga/vlasnik.py` |
 | `/mediji/...` | upload iz čarobnjaka; lokalna pohrana (samo razvoj) | `mediji` |
 | `/partner/...` | korisnik povezan s partnerom | `partneri` |
+| `/demo/...` | posjetitelj javnog demoa (samo uz `DEMO_ULAZ=True`, inače 404) | `demo_ulaz` |
 | `/admin/` | osoblje (prijava s ograničenjem pokušaja, `jezgra.views.prijava_administratora`) | sve aplikacije |
 | `/izvozi/<potpis>/` | preuzimanje izvoza (samo razvoj, bez R2) | `jezgra` |
 
@@ -265,6 +267,36 @@ grobnog mjesta, napomene administratora, e-mailova, skrivenih medija i neodobren
 - admin akcija „Izvezi u ZIP” (superuser) pokreće pozadinski zadatak, a link za preuzimanje
   vrijedi 24 sata; izvozi stariji od 7 dana brišu se sami.
 
+### Javni demo (`/demo/`)
+
+Samo uz `DEMO_ULAZ=True` (aplikacija `demo_ulaz`); inače `/demo/` vraća 404, traka se ne
+prikazuje, zaštita ne radi ništa, a dnevni zadatak se odmah vraća.
+
+1. `/demo/` pokazuje link na demo grob „Obitelj Kovačić” i njegovu lozinku, neaktiviranu
+   demo pločicu s aktivacijskim kodom i dva gumba (POST + CSRF).
+2. **Lozinka i aktivacijski kodovi nisu spremljeni u čitljivom obliku.** Uz `DEMO_ULAZ`
+   naredba `napuni_demo` ih ne bira slučajno, nego ih izvodi HMAC-om iz `SECRET_KEY`
+   (`jezgra.demo.demo_lozinka`, `demo_aktivacijski_kod`). U bazi je i dalje samo hash, a
+   stranica vrijednost izračuna i prikaže je samo ako odgovara hashu (provjera se pamti
+   po hashu, da stranica ne troši procesor na svaki posjet). Tako ne treba ni zaseban
+   model s tajnama ni varijabla `DEMO_LOZINKA`, a vrijednosti ostaju iste nakon svakog
+   vraćanja demoa (i na ispisanim demo letcima). Nova `SECRET_KEY` znači nove vrijednosti
+   nakon sljedećeg vraćanja.
+3. **Gumbi** prijavljuju samo račun s e-mailom iz `demo/sadrzaj.json` (`@example.com`) koji
+   je vezan uz partnera s oznakom DEMO, nije administrator ni isključen i nema nijedan grob
+   izvan demoa (`demo_ulaz/racuni.py`). Ništa iz zahtjeva ne bira račun. Prijava traje
+   2 sata (`DEMO_PRIJAVA_SEKUNDI`), a svaki ulaz broji ograničenje `demo_ulaz`.
+4. **Zaštita** (`demo_ulaz.middleware.DemoZastitaMiddleware`) vrijedi za sve demo grobove,
+   i za one koje su posjetitelji sami aktivirali na demo pločicama. Isključeno je: upload
+   (i u čarobnjaku), odobravanje zahtjeva za pristup (šalje e-mail na upisanu adresu),
+   promjena naziva groba (po njemu `napuni_demo` vraća isti kod pločice), lozinke, javnog
+   prikaza i obiteljskog linka, odjava uređaja te brisanje pokojnika i medija. Odgovor je
+   poruka „U demou nije moguće…” (upload: JSON s poljem `greska`). Uređivanje pokojnika i
+   srodnika te odobravanje poruka rade normalno.
+5. **Dnevno vraćanje** (`demo_ulaz.zadaci.vrati_demo`, u 4 sata) poziva isti
+   `jezgra.demo.napuni` kao naredba: briše samo partnera s oznakom DEMO i ono što visi na
+   njemu, a kodove pločica zadržava. Korisnici se ne brišu.
+
 ## Model podataka ukratko
 
 Detaljan dijagram i pravila su u [`modeli.md`](modeli.md). Ukratko:
@@ -304,6 +336,7 @@ Detaljan dijagram i pravila su u [`modeli.md`](modeli.md). Ukratko:
 | HTTPS, HSTS i sigurni kolačići uz `DEBUG=False`; IP iz `X-Forwarded-For` samo iza proxyja | `config/settings.py` | `config/tests_produkcija.py` |
 | Logovi bez tokena, upita, IP adrese i kolačića | `config/dnevnik.py`, `gunicorn.conf.py` | `config/tests_produkcija.py` |
 | Lozinke i aktivacijski kodovi se ne ispisuju u izvještajima o greškama | `sensitive_post_parameters` u pogledima | – |
+| Javni demo: gumbi prijavljuju samo demo račune (po demo oznaci partnera, nikad po ID-u iz zahtjeva, nikad administratora); u demo grobovima nema uploada, e-mailova, brisanja ni promjene postavki; sve isključeno (404) bez `DEMO_ULAZ` | `demo_ulaz/racuni.py`, `demo_ulaz/middleware.py`, `demo_ulaz/views.py` | `demo_ulaz/tests.py` |
 
 Testovi se pokreću na PostgreSQL-u i SQLite-u u GitHub Actions (`.github/workflows/testovi.yml`).
 Sigurnosni testovi pisani su prije koda (pravilo iz `CLAUDE.md`).
@@ -325,8 +358,9 @@ najdulji zadatak 30 minuta, najviše dva pokušaja. U testovima se zadatak izvr�
 | `mediji.zadaci.ocisti_pokusaje` | dnevni raspored | briše stare zapise `NeuspjeliPokusaj` (naredba `ocisti_pokusaje`) |
 | `mediji.zadaci.ocisti_nedovrsene` | dnevni raspored | briše medije koji čekaju upload dulje od 24 sata, s datotekama |
 | `jezgra.zadaci.obrisi_stare_izvoze` | dnevni raspored | briše izvoze starije od 7 dana i datoteke bez zapisa |
+| `demo_ulaz.zadaci.vrati_demo` | dnevni raspored, u 4 sata | samo uz `DEMO_ULAZ=True`: ponovno puni demo (`jezgra.demo.napuni`, isto kao `napuni_demo`) |
 
-Dnevni raspored stvaraju migracije (`mediji/0003`, `jezgra/0005`). Uspješni i neuspjeli
+Dnevni raspored stvaraju migracije (`mediji/0003`, `jezgra/0005`, `demo_ulaz/0001`). Uspješni i neuspjeli
 zadaci vide se u adminu pod *Django Q*.
 
 ## Pohrana: lokalno i Cloudflare R2
@@ -420,6 +454,8 @@ izvornik iz `ulaz/`.
 - **Svjesni kompromis:** za demo `qcluster` radi u istom kontejneru kao web. Za pilot ide u
   zaseban servis iz iste slike. Popis varijabli i prihvaćenih upozorenja `check --deploy`
   je u README-u (*Produkcija i Docker*).
+- **Javni demo:** `DEMO_ULAZ=True` uključuje `/demo/` i dnevno vraćanje demoa (README,
+  *Produkcija i Docker*).
 - **Stanje:** slika i postavke su spremni, ali objava na hosting (P-42), R2 i e-mail
   servis još nisu postavljeni.
 

@@ -11,6 +11,9 @@ video u demo/slike/ i demo/video/ (napravila ih je skripta demo/napravi_datoteke
   osim ako je lozinka zadana; u bazi su samo njihovi hashevi.
 - Mediji prolaze istu provjeru i obradu kao upload (mediji.kvote, mediji.obrada),
   samo sinkrono, bez qclustera.
+- Uz DEMO_ULAZ=True (javni demo, aplikacija demo_ulaz) lozinka i aktivacijski kodovi
+  nisu slučajni, nego izvedeni iz SECRET_KEY (demo_lozinka, demo_aktivacijski_kod),
+  pa ih stranica /demo/ može izračunati i prikazati bez spremanja u čitljivom obliku.
 """
 
 import json
@@ -29,6 +32,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 
 from knjiga.models import PorukaSjecanja
 from korisnici.models import Korisnik
@@ -38,7 +42,7 @@ from mediji.models import Medij
 from mediji.obrada import obradi_medij
 from pristup.obiteljski_link import aktivni_link
 
-from .kodovi import ABECEDA, novi_aktivacijski_kod, novi_kod_plocice
+from .kodovi import ABECEDA, DULJINA_AKTIVACIJSKOG_KODA, novi_aktivacijski_kod, novi_kod_plocice
 from .models import Grob, Partner, Plocica, Pokojnik, SerijaPlocica, Srodnik
 from .qr import link_za_kod
 
@@ -72,6 +76,31 @@ class Rezultat:
 def nova_lozinka() -> str:
     """Lozinka demo groba: lako se prepisuje, a ipak je slučajna."""
     return "demo-" + "".join(secrets.choice(ABECEDA) for _ in range(6)).lower()
+
+
+def _izvedeno(svrha: str, vrijednost: str, duljina: int) -> str:
+    """Znakovi iz ABECEDE izvedeni HMAC-om iz SECRET_KEY.
+
+    Samo za javni demo (DEMO_ULAZ): te vrijednosti ionako piše na stranici /demo/.
+    Tako ih ne treba spremati u čitljivom obliku, a ostaju iste nakon dnevnog
+    vraćanja demoa (i na ispisanim demo letcima).
+    """
+    otisak = salted_hmac(f"jezgra.demo.{svrha}", vrijednost).digest()
+    return "".join(ABECEDA[bajt % len(ABECEDA)] for bajt in otisak[:duljina])
+
+
+def demo_lozinka() -> str:
+    """Lozinka demo grobova na javnom demou (ista za sve demo grobove)."""
+    return "demo-" + _izvedeno("lozinka", "demo", 6).lower()
+
+
+def demo_aktivacijski_kod(kod_plocice: str) -> str:
+    """Aktivacijski kod neaktivirane demo pločice na javnom demou."""
+    return _izvedeno("aktivacijski-kod", kod_plocice.upper(), DULJINA_AKTIVACIJSKOG_KODA)
+
+
+def _aktivacijski_kod(kod_plocice: str) -> str:
+    return demo_aktivacijski_kod(kod_plocice) if settings.DEMO_ULAZ else novi_aktivacijski_kod()
 
 
 def ucitaj_sadrzaj(mapa: Path = MAPA_DEMO) -> dict:
@@ -122,7 +151,10 @@ def provjeri_sukobe(sadrzaj: dict) -> None:
 def postojeci_kodovi(partneri) -> tuple[dict[str, str], list[str]]:
     """Kodovi starog demoa: {naziv groba: kod} i ostali kodovi (redom stvaranja)."""
     po_grobu = {}
-    for grob in Grob.objects.filter(plocica__serija__partner__in=partneri).select_related("plocica"):
+    # Redom pločica: demo grobovi nastaju prije grobova koje posjetitelji aktiviraju,
+    # pa isti naziv kod posjetitelja ne preuzima kod pravog demo groba.
+    grobovi = Grob.objects.filter(plocica__serija__partner__in=partneri).select_related("plocica")
+    for grob in grobovi.order_by("plocica__pk"):
         po_grobu.setdefault(grob.naziv, grob.plocica.kod)
     zauzeti = set(po_grobu.values())
     ostali = [
@@ -279,7 +311,7 @@ def stvori_strukturu(sadrzaj: dict, lozinka: str, kodovi: Kodovi):
 
     for _i in range(sadrzaj["neaktiviranih_plocica"]):
         plocica = Plocica(serija=serija, kod=kodovi.slobodan())
-        aktivacijski = novi_aktivacijski_kod()
+        aktivacijski = _aktivacijski_kod(plocica.kod)
         plocica.postavi_aktivacijski_kod(aktivacijski)
         plocica.save()
         retci.append(Redak("neaktivirana", "", plocica.kod, link_za_kod(plocica.kod), aktivacijski_kod=aktivacijski))
@@ -324,7 +356,7 @@ def dodaj_medij(pokojnik, putanja: Path, opis: str, redoslijed: int) -> Medij:
 
 def napuni(lozinka: str | None = None, mapa: Path = MAPA_DEMO) -> Rezultat:
     sadrzaj = ucitaj_sadrzaj(mapa)
-    lozinka = lozinka or nova_lozinka()
+    lozinka = lozinka or (demo_lozinka() if settings.DEMO_ULAZ else nova_lozinka())
     provjeri_sukobe(sadrzaj)
     with transaction.atomic():
         stari = list(demo_partneri())
