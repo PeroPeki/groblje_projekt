@@ -22,6 +22,7 @@ urlpatterns = [
     path("", include("pristup.urls")),
     path("", include("knjiga.urls")),
     path("partner/", include("partneri.urls")),
+    path("demo/", include("demo_ulaz.urls")),  # samo uz DEMO_ULAZ=True, inače 404
     path("izvozi/<str:potpis>/", izvoz.preuzmi, name="preuzmi_izvoz"),
 ]
 
