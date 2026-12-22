@@ -487,6 +487,16 @@ izvornik iz `ulaz/`.
   CSP namjerno nemaju.
 - **E-mail** ide kroz Djangovu postavku `MAILERS` (SMTP ako je `EMAIL_HOST` upisan, inače
   ispis u terminal). Greška pri slanju bilježi se u log i ne ruši zahtjev.
+  Uz SMTP backend (`config.posta.SmtpBezRezerviranihDomena`) primatelji na rezerviranim
+  domenama (`example.com/.net/.org`, `.test`, `.example`, `.invalid`, `.localhost`; RFC 2606
+  i 6761) izbacuju se prije slanja i samo se bilježe (domena i broj, bez teksta poruke).
+  Vrijedi za svako slanje, i iz pozadinskih zadataka.
+- **Render** (`render.yaml`, P-42): web servis iz Dockerfilea i PostgreSQL 18 u Frankfurtu,
+  baza dostupna samo iz privatne mreže. Provjera zdravlja `/zdravlje/` (`config/zdravlje.py`)
+  vraća 200 ako baza odgovara; međusloj stoji ispred `SecurityMiddleware`, pa ta adresa nije
+  preusmjerena na HTTPS. `RENDER_EXTERNAL_HOSTNAME` se dodaje u `ALLOWED_HOSTS` i
+  `CSRF_TRUSTED_ORIGINS`, a bez `QR_BAZNI_URL` QR vodi na adresu servisa. Postupak je u
+  README-u (*Objava na Render, korak po korak*).
 - **Svjesni kompromis:** za demo `qcluster` radi u istom kontejneru kao web. Za pilot ide u
   zaseban servis iz iste slike. Popis varijabli i prihvaćenih upozorenja `check --deploy`
   je u README-u (*Produkcija i Docker*).
