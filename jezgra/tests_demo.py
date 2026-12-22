@@ -172,6 +172,20 @@ class NapuniDemoTest(NapuniDemoBaza):
         self.assertTrue(video.datoteka.name.endswith(".mp4"))
 
 
+class NezapisivaMapaTest(NapuniDemoBaza):
+    def test_nezapisiva_mapa_za_csv_ne_rusi_naredbu(self):
+        # U Docker slici mapa aplikacije nije zapisiva: demo se stvori, tablica ostane ispisana.
+        self.csv = self.mapa / "zakljucano" / "demo_pristup.csv"
+        self.csv.parent.mkdir()
+        self.csv.parent.chmod(0o500)
+        self.addCleanup(self.csv.parent.chmod, 0o700)
+        izlaz = self.pokreni()
+        self.assertIn("Demo je spreman", izlaz)
+        self.assertIn("Obitelj Kovačić", izlaz)
+        self.assertFalse(self.csv.exists())
+        self.assertTrue(Grob.objects.filter(naziv="Obitelj Kovačić").exists())
+
+
 class PonovnoPokretanjeTest(NapuniDemoBaza):
     def test_ponovno_pokretanje_ne_stvara_duplikate_i_cuva_kodove(self):
         self.pokreni()
