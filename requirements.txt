@@ -1,7 +1,7 @@
 asgiref==3.13.0
 boto3==1.45.6
 botocore==1.45.6
-click==8.5.0
+click==8.5.1
 django-click==2.5.0
 django-environ==0.14.0
 django-htmx==1.29.0
