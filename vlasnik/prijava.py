@@ -9,6 +9,7 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext as _
+from django_q.tasks import async_task
 from sesame.utils import get_query_string
 
 from korisnici.models import Korisnik
@@ -30,8 +31,10 @@ def prijavi(request, korisnik, backend=None) -> None:
     request.session.set_expiry(settings.VLASNIK_PRIJAVA_SEKUNDI)
 
 
-def link_za_prijavu(request, korisnik) -> str:
-    return request.build_absolute_uri(reverse("vlasnik:potvrda")) + get_query_string(korisnik)
+def _korisnici_s_linkom():
+    # Administratori se prijavljuju lozinkom u /admin/. Link im se ne šalje, da
+    # pristup poštanskom sandučiću ne bude dovoljan za ulaz u administraciju.
+    return Korisnik.objects.filter(is_active=True, is_staff=False, is_superuser=False)
 
 
 def zatrazi_link_za_prijavu(request, email: str) -> None:
@@ -39,6 +42,11 @@ def zatrazi_link_za_prijavu(request, email: str) -> None:
 
     Ograničenje (3 linka za isti e-mail u 15 minuta) broji i adrese koje ne
     postoje, da se ponašanje za postojeću i nepostojeću adresu ne razlikuje.
+
+    E-mail šalje pozadinski zadatak (S-5): slanje preko SMTP-a traje i do 20 s,
+    pa bi se po trajanju odgovora vidjelo ima li adresa račun. Zadatak se stavlja
+    u red i za nepostojeću adresu (bez korisnika), da zahtjev u oba slučaja
+    radi iste upite u bazi.
     """
     vrsta = NeuspjeliPokusaj.Vrsta.PRIJAVA
     ip = ip_posjetitelja(request)
@@ -46,21 +54,33 @@ def zatrazi_link_za_prijavu(request, email: str) -> None:
         return
     zabiljezi_neuspjeh(vrsta, _cilj(email), ip)  # ovdje bilježi poslani link, ne neuspjeh
 
-    # Administratori se prijavljuju lozinkom u /admin/. Link im se ne šalje, da
-    # pristup poštanskom sandučiću ne bude dovoljan za ulaz u administraciju.
-    korisnik = (
-        Korisnik.objects.filter(email__iexact=email, is_active=True, is_staff=False, is_superuser=False)
-        .order_by("pk")
-        .first()
+    korisnik_id = (
+        _korisnici_s_linkom().filter(email__iexact=email).order_by("pk").values_list("pk", flat=True).first()
     )
+    # Zadatak dobiva samo ID i adresu stranice potvrde, a token stvara sam: red zadataka
+    # (tablica u bazi) tako nikad ne sadrži token u čitljivom obliku. save=False: ni
+    # uspješno izvršen zadatak se ne sprema (inače bi u bazi ostalo komu je link poslan).
+    async_task(
+        "vlasnik.zadaci.posalji_link_za_prijavu",
+        korisnik_id,
+        request.build_absolute_uri(reverse("vlasnik:potvrda")),
+        save=False,
+    )
+
+
+def posalji_link(korisnik_id, adresa_potvrde: str) -> None:
+    """Izvodi se u pozadinskom zadatku. Greška pri slanju se samo bilježi."""
+    if korisnik_id is None:
+        return  # adresa nema račun: zadatak postoji samo da zahtjev izgleda isto
+    # Ponovna provjera: račun je u međuvremenu mogao postati administratorski ili isključen.
+    korisnik = _korisnici_s_linkom().filter(pk=korisnik_id).first()
     if korisnik is None:
         return
     poruka = render_to_string(
         "emailovi/prijava.txt",
-        {"link": link_za_prijavu(request, korisnik), "minuta": settings.SESAME_MAX_AGE // 60},
+        {"link": adresa_potvrde + get_query_string(korisnik), "minuta": settings.SESAME_MAX_AGE // 60},
     )
     try:
         send_mail(_("Vaš link za prijavu u Vječnu spomen"), poruka, None, [korisnik.email])
     except Exception:
-        # Greška pri slanju ne smije promijeniti odgovor (otkrila bi da adresa postoji).
         log.exception("Slanje linka za prijavu nije uspjelo.")
