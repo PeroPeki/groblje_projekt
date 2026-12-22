@@ -107,6 +107,12 @@ njima mogu vidjeti je u `docs/predlosci.md`.
 
 Na Windowsu vatrozid može pitati za dopuštenje: dopusti pristup za privatne mreže.
 
+**Početni zaslon (PWA):** vlasnički dio ima manifest (`static/manifest.webmanifest`),
+pa ga vlasnik može dodati na početni zaslon. Chrome na Androidu nudi „Instaliraj
+aplikaciju” samo preko HTTPS-a, pa se to preko `http://192.168.…` ne može isprobati
+(na iPhoneu „Dodaj na početni zaslon” radi i tada). Ikone u `static/img/ikone/` su
+privremene; ponovno se stvaraju naredbom `python alati/napravi_ikone.py`.
+
 ### 7. Slike i video lokalno
 
 Bez Cloudflare R2 (`R2_BUCKET` prazan u `.env`) slike i videi spremaju se u mapu

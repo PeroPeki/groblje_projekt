@@ -1,0 +1,14 @@
+{% load i18n static %}
+{# Uputa „Dodajte na početni zaslon” (P-39). Nema varijabli. #}
+{# static/js/uputa_pocetni_zaslon.js otkriva gumb „Zatvori” (id="uputa-pocetni-zaslon-zatvori"), #}
+{# pamti zatvaranje u localStorage i skriva uputu kad je stranica već otvorena s početnog zaslona. #}
+{# Bez JavaScripta uputa je samo vidljiva. Tekst i izgled su privremeni do D-24. #}
+<section id="uputa-pocetni-zaslon" class="space-y-2 rounded-lg border bg-gray-50 p-4">
+  <h2 class="text-xl font-semibold">{% translate "Dodajte na početni zaslon" %}</h2>
+  <p>{% translate "Tako ćete ovu stranicu otvarati jednim dodirom, kao aplikaciju." %}</p>
+  <p><strong>{% translate "iPhone:" %}</strong> {% translate "u Safariju dodirnite „Dijeli” (kvadrat sa strelicom), zatim „Dodaj na početni zaslon”." %}</p>
+  <p><strong>{% translate "Android:" %}</strong> {% translate "u Chromeu dodirnite izbornik (tri točke), zatim „Instaliraj aplikaciju” ili „Dodaj na početni zaslon”." %}</p>
+  <button id="uputa-pocetni-zaslon-zatvori" class="rounded-lg border px-5 py-3 text-lg" type="button" hidden>{% translate "Zatvori" %}</button>
+</section>
+{# Bez defer: skripta se izvodi odmah, pa zatvorena uputa ne bljesne pri učitavanju. #}
+<script src="{% static 'js/uputa_pocetni_zaslon.js' %}"></script>
