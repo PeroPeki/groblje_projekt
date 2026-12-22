@@ -11,6 +11,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
+from .lozinke import normaliziraj_lozinku_groba, provjeri_lozinku_groba
+
 
 # ---------------------------------------------------------------------------
 # P-06: partner, serija pločica, pločica
@@ -140,6 +142,18 @@ class Grob(models.Model):
         help_text=_("Povećava se pri promjeni lozinke, pa zapamćeni uređaji gube pristup (P-12)."),
     )
     javni_prikaz = models.BooleanField(_("javni prikaz"), default=False)
+    napomena = models.TextField(
+        _("napomena"),
+        blank=True,
+        help_text=_("Samo za administratore, npr. tko je potvrdio promjenu kontakta (P-35)."),
+    )
+    zadnja_obavijest_poruka = models.DateTimeField(
+        _("zadnja obavijest o poruci"),
+        null=True,
+        blank=True,
+        editable=False,
+        help_text=_("Vlasnik dobiva najviše jedan e-mail na sat o novim porukama (P-33)."),
+    )
     stvoreno = models.DateTimeField(_("stvoreno"), auto_now_add=True)
     promijenjeno = models.DateTimeField(_("promijenjeno"), auto_now=True)
 
@@ -152,10 +166,12 @@ class Grob(models.Model):
         return f"{self.naziv} ({self.plocica.kod})"
 
     def postavi_lozinku(self, lozinka: str) -> None:
-        self.lozinka_hash = make_password(lozinka)
+        """Sprema samo hash. Prekratka lozinka baca ValidationError (odluka 5)."""
+        provjeri_lozinku_groba(lozinka)
+        self.lozinka_hash = make_password(normaliziraj_lozinku_groba(lozinka))
 
     def provjeri_lozinku(self, lozinka: str) -> bool:
-        return check_password(lozinka, self.lozinka_hash)
+        return check_password(normaliziraj_lozinku_groba(lozinka), self.lozinka_hash)
 
 
 class Pokojnik(models.Model):
@@ -250,3 +266,50 @@ class Srodnik(models.Model):
     def __str__(self):
         osoba = self.povezani_pokojnik or self.ime_i_prezime
         return f"{self.get_vrsta_srodstva_display()}: {osoba}"
+
+
+# ---------------------------------------------------------------------------
+# P-36: izvoz groba u ZIP
+# ---------------------------------------------------------------------------
+
+
+class IzvozGroba(models.Model):
+    """Jedan izvoz groba u ZIP (odluka 12: izvoz svih sadržaja; GDPR zahtjevi).
+
+    ZIP je u pohrani pod izvozi/ i briše se nakon 7 dana (jezgra.zadaci).
+    """
+
+    class Status(models.TextChoices):
+        U_IZRADI = "u_izradi", _("u izradi")
+        GOTOV = "gotov", _("gotov")
+        GRESKA = "greska", _("greška")
+
+    grob = models.ForeignKey(
+        Grob, on_delete=models.CASCADE, related_name="izvozi", verbose_name=_("grob")
+    )
+    zatrazio = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("zatražio"),
+    )
+    status = models.CharField(
+        _("status"), max_length=20, choices=Status.choices, default=Status.U_IZRADI
+    )
+    datoteka = models.CharField(
+        _("datoteka"), max_length=200, blank=True, help_text=_("Ključ ZIP-a u pohrani (izvozi/…).")
+    )
+    velicina_bajtova = models.PositiveBigIntegerField(_("veličina (bajtovi)"), default=0)
+    poruka_greske = models.TextField(_("poruka greške"), blank=True)
+    stvoreno = models.DateTimeField(_("stvoreno"), auto_now_add=True)
+    zavrseno = models.DateTimeField(_("završeno"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("izvoz groba")
+        verbose_name_plural = _("izvozi grobova")
+        ordering = ["-stvoreno"]
+
+    def __str__(self):
+        return f"{self.grob} ({self.stvoreno:%d. %m. %Y.})" if self.stvoreno else str(self.grob)

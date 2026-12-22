@@ -1,0 +1,27 @@
+{% load i18n %}
+{# Popis pokojnika s gumbima za redoslijed. HTMX ga zamjenjuje nakon „Gore” ili „Dolje”. #}
+{# Varijable: kod (str), pokojnici (lista Pokojnik) #}
+{# Obavezno: id="pokojnici"; na formama hx-post, hx-target="#pokojnici", hx-swap="outerHTML", #}
+{#           csrf_token i name="smjer" (gore ili dolje). #}
+<div id="pokojnici">
+  {% if pokojnici %}
+    <ul class="space-y-3">
+      {% for pokojnik in pokojnici %}
+        <li class="space-y-2 rounded-lg border p-4">
+          <a class="block text-xl font-semibold underline" href="{% url 'vlasnik:pokojnik' kod=kod pokojnik_id=pokojnik.pk %}">
+            {{ pokojnik.ime }} {{ pokojnik.prezime }}
+          </a>
+          <form method="post" action="{% url 'vlasnik:pokojnik_pomakni' kod=kod pokojnik_id=pokojnik.pk %}"
+                hx-post="{% url 'vlasnik:pokojnik_pomakni' kod=kod pokojnik_id=pokojnik.pk %}"
+                hx-target="#pokojnici" hx-swap="outerHTML" class="flex gap-2">
+            {% csrf_token %}
+            <button class="rounded-lg border px-4 py-2" type="submit" name="smjer" value="gore" {% if forloop.first %}disabled{% endif %}>{% translate "Gore" %}</button>
+            <button class="rounded-lg border px-4 py-2" type="submit" name="smjer" value="dolje" {% if forloop.last %}disabled{% endif %}>{% translate "Dolje" %}</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "U ovom grobu još nema upisanih pokojnika." %}</p>
+  {% endif %}
+</div>

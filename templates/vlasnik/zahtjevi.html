@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Varijable: grob (Grob), kod (str), novi (lista ZahtjevZaPristup sa statusom novi), #}
+{#            rijeseni (lista ZahtjevZaPristup, najviše 50 zadnjih odobrenih ili odbijenih), messages #}
+{# Za svaki novi zahtjev dvije POST forme s csrf_token: vlasnik:zahtjev_odobri („Pošalji obiteljski link”) #}
+{# i vlasnik:zahtjev_odbij („Odbij”). E-mail posjetitelja vidi se samo ovdje, ne i u e-mailu vlasniku. #}
+
+{% block naslov %}{% translate "Zahtjevi za pristup" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-6 text-lg">
+  <p><a class="underline" href="{% url 'vlasnik:grob' kod=kod %}">{{ grob.naziv }}</a></p>
+  <h1 class="text-2xl font-semibold">{% translate "Zahtjevi za pristup" %}</h1>
+  {% include "vlasnik/_poruke.html" %}
+  <p class="text-base">{% translate "„Pošalji obiteljski link” posjetitelju e-mailom šalje link za ulaz bez lozinke. „Odbij” samo zatvara zahtjev, a posjetitelj ne dobiva obavijest." %}</p>
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-semibold">{% translate "Novi zahtjevi" %}</h2>
+    {% if novi %}
+      <ul class="space-y-3">
+        {% for zahtjev in novi %}
+          <li class="space-y-2 rounded-lg border p-4">
+            <p class="font-semibold">{{ zahtjev.ime }}</p>
+            <p class="text-base">{{ zahtjev.email }} · {{ zahtjev.stvoreno|date:"j. E Y. H:i" }}</p>
+            {% if zahtjev.poruka %}<p>{{ zahtjev.poruka|linebreaksbr }}</p>{% endif %}
+            <div class="flex flex-wrap gap-2">
+              <form method="post" action="{% url 'vlasnik:zahtjev_odobri' kod=kod zahtjev_id=zahtjev.pk %}">
+                {% csrf_token %}
+                <button class="rounded-lg bg-gray-900 px-5 py-3 text-lg text-white" type="submit">{% translate "Pošalji obiteljski link" %}</button>
+              </form>
+              <form method="post" action="{% url 'vlasnik:zahtjev_odbij' kod=kod zahtjev_id=zahtjev.pk %}">
+                {% csrf_token %}
+                <button class="rounded-lg border px-5 py-3 text-lg" type="submit">{% translate "Odbij" %}</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{% translate "Nema novih zahtjeva." %}</p>
+    {% endif %}
+  </section>
+
+  {% if rijeseni %}
+    <section class="space-y-3">
+      <h2 class="text-xl font-semibold">{% translate "Riješeni zahtjevi" %}</h2>
+      <ul class="space-y-2">
+        {% for zahtjev in rijeseni %}
+          <li class="rounded-lg border p-3 text-base">
+            {{ zahtjev.ime }} ({{ zahtjev.email }}) · {{ zahtjev.stvoreno|date:"j. E Y." }} · {{ zahtjev.get_status_display }}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

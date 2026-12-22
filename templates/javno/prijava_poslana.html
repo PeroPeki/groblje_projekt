@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Potvrda nakon prijave sadržaja (P-34). Varijable: kod (str), pokojnik (Pokojnik) #}
+
+{% block naslov %}{% translate "Prijava je poslana" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-4 text-lg">
+  <h1 class="text-2xl font-semibold">{% translate "Hvala, prijava je poslana." %}</h1>
+  <p>{% translate "Pregledat ćemo je i odgovoriti u roku od 7 dana, ako ste ostavili e-mail adresu." %}</p>
+  <p><a class="underline" href="{% url 'pristup:profil' kod=kod pokojnik_id=pokojnik.pk %}">{% translate "Natrag na profil" %}</a></p>
+</div>
+{% endblock %}

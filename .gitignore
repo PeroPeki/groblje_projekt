@@ -226,3 +226,9 @@ media/
 staticfiles/
 static/css/izlaz.css
 .django_tailwind_cli/
+docker.env
+# Demo pristup (P-40): kodovi, lozinke i aktivacijski kodovi iz napuni_demo
+demo/demo_pristup.csv
+# Izvoz groba (izvezi_grob bez --izlaz): sadrži osobne podatke, nikad u Git.
+izvoz-*.zip
+izvoz-*.zip.dio

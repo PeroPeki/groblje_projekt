@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{# Varijable: prijava (PrijavaSadrzaja), link (na prijavu u adminu). Obični tekst, šalje se na PRIJAVE_EMAIL. #}{% translate "Stigla je nova prijava sadržaja." %}
+
+{% translate "Razlog:" %} {{ prijava.get_razlog_display }}
+{% translate "Sadržaj:" %} {% if prijava.medij_id %}{% translate "medij" %} #{{ prijava.medij_id }}{% elif prijava.poruka_id %}{% translate "poruka u knjizi sjećanja" %} #{{ prijava.poruka_id }}{% else %}{% translate "profil" %}{% endif %}
+{% translate "Rok za odgovor:" %} {{ prijava.rok_odgovora|date:"j. n. Y. H:i" }}
+
+{{ link }}
+{% endautoescape %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Mjesečni izvještaj za partnera (P-38), isti izračun kao u adminu (P-37).             #}
+{# Varijable: izvjestaj (partneri.izvjestaji.MjesecniIzvjestaj): partner, godina, mjesec, #}
+{#   pocetak, broj, ukupno, postotak, udio_partnera, nama, dodatni_pokojnici,            #}
+{#   aktivirane (lista Plocica: kod, aktivirana_u, serija.oznaka, serija.maloprodajna_cijena, #}
+{#   grob.naziv, grob.oznaka_grobnog_mjesta). Ništa drugo o grobu se ne prikazuje.       #}
+
+{% block naslov %}{% translate "Mjesečni izvještaj" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-6 text-lg">
+  <p><a class="underline" href="{% url 'partneri:pregled' %}">{{ izvjestaj.partner.naziv }}</a></p>
+  <h1 class="text-2xl font-semibold">{% translate "Mjesečni izvještaj" %}: {{ izvjestaj.pocetak|date:"F Y." }}</h1>
+
+  <dl class="space-y-1">
+    <div><dt class="inline font-semibold">{% translate "Aktivirane pločice:" %}</dt> <dd class="inline">{{ izvjestaj.broj }}</dd></div>
+    <div><dt class="inline font-semibold">{% translate "Ukupno:" %}</dt> <dd class="inline">{{ izvjestaj.ukupno }} €</dd></div>
+    <div><dt class="inline font-semibold">{% translate "Vaš udio:" %}</dt> <dd class="inline">{{ izvjestaj.udio_partnera }} € ({{ izvjestaj.postotak }} %)</dd></div>
+    <div><dt class="inline font-semibold">{% translate "Dodatni pokojnici u postojećim grobovima:" %}</dt> <dd class="inline">{{ izvjestaj.dodatni_pokojnici }}</dd></div>
+  </dl>
+
+  <p><a class="underline" href="{% url 'partneri:izvjestaj_csv' godina=izvjestaj.godina mjesec=izvjestaj.mjesec %}">{% translate "Preuzmi CSV" %}</a></p>
+
+  {% if izvjestaj.aktivirane %}
+    <ul class="space-y-3">
+      {% for plocica in izvjestaj.aktivirane %}
+        <li class="rounded-lg border p-4">
+          <p class="font-semibold">{{ plocica.kod }} · {{ plocica.aktivirana_u|date:"j. n. Y." }}</p>
+          <p>{{ plocica.grob.naziv }}</p>
+          <p class="text-base">{{ plocica.grob.oznaka_grobnog_mjesta }} · {{ plocica.serija.oznaka }} · {{ plocica.serija.maloprodajna_cijena }} €</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "U ovom mjesecu nema aktivacija." %}</p>
+  {% endif %}
+</div>
+{% endblock %}

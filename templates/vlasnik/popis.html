@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Varijable: grobovi (lista Grob; svaki ima i poruka_na_cekanju (int) i zahtjeva_na_cekanju (int)), user #}
+{# Odjava je POST forma s csrf_token, nikad običan link. #}
+{# Uputa za početni zaslon (P-39) je u _uputa_pocetni_zaslon.html. #}
+
+{% block naslov %}{% translate "Moji grobovi" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-4 text-lg">
+  <h1 class="text-2xl font-semibold">{% translate "Moji grobovi" %}</h1>
+  <p>{{ user.email }}</p>
+  {% include "vlasnik/_poruke.html" %}
+  {% include "vlasnik/_uputa_pocetni_zaslon.html" %}
+
+  {% if grobovi %}
+    <ul class="space-y-3">
+      {% for grob in grobovi %}
+        <li class="space-y-2 rounded-lg border p-4">
+          <h2 class="text-xl font-semibold">{{ grob.naziv }}</h2>
+          {% if grob.poruka_na_cekanju %}
+            <p><a class="underline" href="{% url 'vlasnik:knjiga' kod=grob.plocica.kod %}">{% blocktranslate with broj=grob.poruka_na_cekanju %}Poruke koje čekaju odobrenje: {{ broj }}{% endblocktranslate %}</a></p>
+          {% endif %}
+          {% if grob.zahtjeva_na_cekanju %}
+            <p><a class="underline" href="{% url 'vlasnik:zahtjevi' kod=grob.plocica.kod %}">{% blocktranslate with broj=grob.zahtjeva_na_cekanju %}Zahtjevi za pristup: {{ broj }}{% endblocktranslate %}</a></p>
+          {% endif %}
+          <p><a class="underline" href="{% url 'vlasnik:grob' kod=grob.plocica.kod %}">{% translate "Uredi pokojnike i obitelj" %}</a></p>
+          <p><a class="underline" href="{% url 'pristup:grob' kod=grob.plocica.kod %}">{% translate "Pogledaj stranicu" %}</a></p>
+          <p><a class="underline" href="{% url 'vlasnik:postavke' kod=grob.plocica.kod %}">{% translate "Postavke i lozinka" %}</a></p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "Uz ovu adresu još nema nijednog groba." %}</p>
+  {% endif %}
+
+  <form method="post" action="{% url 'vlasnik:odjava' %}">
+    {% csrf_token %}
+    <button class="rounded-lg border px-5 py-3 text-lg" type="submit">{% translate "Odjava" %}</button>
+  </form>
+</div>
+{% endblock %}

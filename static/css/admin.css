@@ -1,0 +1,6 @@
+/* Dodaci za Djangov admin. Umjesto atributa style, koje CSP ne dopušta (S-10). */
+.errornote.upozorenje {
+  background: #fff3cd;
+  color: #664d03;
+  border-color: #ffe69c;
+}

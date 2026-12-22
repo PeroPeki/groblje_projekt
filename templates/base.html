@@ -3,12 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# Tražilice ne smiju prikazivati nijednu stranicu, a adresa se ne šalje drugim stranicama (P-15). #}
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
   <title>{% block naslov %}Vječna spomen{% endblock %}</title>
+  {# Početni zaslon (P-39). Manifest samo u vlasničkom dijelu: start_url je /vlasnik/, a posjetitelj #}
+  {# koji javnu stranicu groba doda na početni zaslon treba se vraćati na nju, ne na prijavu vlasnika. #}
+  <meta name="theme-color" content="#ffffff">
+  <link rel="apple-touch-icon" href="{% static 'img/ikone/ikona-180.png' %}">
+  {% if request.resolver_match.namespace == "vlasnik" %}
+  <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vječna spomen">
+  {% endif %}
   {% tailwind_css %}
+  {# CSP (S-10): HTMX bez eval-a (hx-on, js: u hx-vals) i bez umetnutih stilova za indikatore. #}
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
 </head>
 {# hx-headers: svaki HTMX zahtjev šalje CSRF token, pa POST zahtjevi prolaze Djangovu zaštitu #}
 <body class="min-h-screen bg-white text-gray-900" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% if demo_traka %}{% include "demo_ulaz/_traka.html" %}{% endif %}
   <main>
     {% block sadrzaj %}{% endblock %}
   </main>

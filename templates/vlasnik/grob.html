@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Varijable: grob (Grob), kod (str), pokojnici (lista Pokojnik), messages #}
+
+{% block naslov %}{{ grob.naziv }}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-6 text-lg">
+  <p><a class="underline" href="{% url 'vlasnik:popis' %}">{% translate "Moji grobovi" %}</a></p>
+  <h1 class="text-2xl font-semibold">{{ grob.naziv }}</h1>
+  {% include "vlasnik/_poruke.html" %}
+
+  <section class="space-y-3">
+    <h2 class="text-xl font-semibold">{% translate "Pokojnici" %}</h2>
+    <p class="text-base">{% translate "Redoslijed ovdje jednak je redoslijedu na stranici groba." %}</p>
+    {% include "vlasnik/_pokojnici.html" %}
+    <a class="block w-full rounded-lg bg-gray-900 px-5 py-3 text-center text-lg text-white"
+       href="{% url 'vlasnik:pokojnik_novi' kod=kod %}">{% translate "Dodaj pokojnika" %}</a>
+  </section>
+
+  <section class="space-y-2">
+    <h2 class="text-xl font-semibold">{% translate "Ostalo" %}</h2>
+    <p><a class="underline" href="{% url 'vlasnik:postavke' kod=kod %}">{% translate "Postavke i lozinka" %}</a></p>
+    <p><a class="underline" href="{% url 'vlasnik:zahtjevi' kod=kod %}">{% translate "Zahtjevi za pristup" %}</a></p>
+    <p><a class="underline" href="{% url 'vlasnik:knjiga' kod=kod %}">{% translate "Knjiga sjećanja" %}</a></p>
+    <p><a class="underline" href="{% url 'pristup:grob' kod=kod %}">{% translate "Pogledaj stranicu kako je vide posjetitelji" %}</a></p>
+  </section>
+</div>
+{% endblock %}

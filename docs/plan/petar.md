@@ -643,7 +643,7 @@ Svi pojmovi iz rječnika postoje kao modeli, u adminu se stvaraju serije pločic
 Skeniranje koda vodi na zaključani ekran, a točna lozinka na profil. Pristup je pokriven testovima.
 
 ### P-11 Ruta `/g/<kod>` i stranica groba
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** otvaranje `/g/K7M4QX` (ili `/G/K7M4QX`, `/g/k7m4qx`) za aktiviran grob vodi na stranicu groba s popisom pokojnika, ili odmah na profil ako je pokojnik samo jedan. Neaktivirana i nepostojeća pločica daju isti ekran „Unesi aktivacijski kod”.
 
@@ -688,7 +688,7 @@ Skeniranje koda vodi na zaključani ekran, a točna lozinka na profil. Pristup j
 - Django uzorci razlikuju velika i mala slova, pa `path("g/<str:kod>/")` ne hvata `/G/...` iz QR koda. Zato `re_path` s `[gG]`.
 
 ### P-12 Zaključani ekran, lozinka groba i pamćenje uređaja
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** posjetitelj bez pristupa vidi zaključani ekran s nazivom groba i nazivom partnera. Nakon točne lozinke preglednik dobije potpisani kolačić na 12 mjeseci i više se ne pita lozinka. Grob s uključenim javnim prikazom otvara se bez lozinke.
 
@@ -749,7 +749,7 @@ Skeniranje koda vodi na zaključani ekran, a točna lozinka na profil. Pristup j
 - Prikaz različitih poruka za „grob ne postoji” i „lozinka nije točna”: to otkriva informacije napadaču.
 
 ### P-13 Zaključavanje nakon više pogrešnih pokušaja
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** nakon 5 pogrešnih lozinki za isti grob s iste IP adrese u 15 minuta daljnji pokušaji su blokirani 15 minuta. Nakon 30 pogrešnih pokušaja za isti grob u sat vremena (s bilo koje adrese) blokira se grob na sat vremena.
 
@@ -780,7 +780,7 @@ Skeniranje koda vodi na zaključani ekran, a točna lozinka na profil. Pristup j
 - Na hostingu sve izgleda kao ista IP adresa (adresa proxyja), pa se zaključaju svi posjetitelji. Provjeri `IZA_PROXYJA`.
 
 ### P-14 Privremeni predlošci javnog dijela i popis varijabli
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** zaključani ekran, stranica groba i profil (biografija i odjeljak „Obitelj”) prikazuju sve podatke u jednostavnim, neuređenim predlošcima, a svaka varijabla zapisana je u `docs/predlosci.md`.
 
@@ -815,7 +815,7 @@ Skeniranje koda vodi na zaključani ekran, a točna lozinka na profil. Pristup j
 > 🔁 **Predaja:** Petar predaje prijatelju predloške `templates/javno/zakljucano.html`, `templates/javno/grob.html`, `templates/javno/profil.html` i `templates/aktivacija/unos_koda.html`, popis varijabli u `docs/predlosci.md` i naredbu `napravi_probni_grob`. Time mogu krenuti **D-17** i **D-18**.
 
 ### P-15 Zaštita od indeksiranja i sigurnosna zaglavlja
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** svi odgovori aplikacije imaju zaglavlje `X-Robots-Tag: noindex, nofollow`, svaki predložak ima `<meta name="robots" content="noindex, nofollow">`, postoji `/robots.txt`, a uključena su osnovna sigurnosna zaglavlja.
 
@@ -930,7 +930,7 @@ Skeniranje koda vodi na zaključani ekran, a točna lozinka na profil. Pristup j
 Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobom.
 
 ### P-17 Prijava vlasnika linkom na e-mail
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** kontakt za prijavu upiše e-mail na `/vlasnik/prijava/` i dobije jednokratni link koji vrijedi 15 minuta. Klikom na link prijavljen je u vlasnički dio.
 
@@ -972,7 +972,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
 - Programi za e-poštu ponekad „otvore” link radi provjere i tako potroše jednokratni token. Ako se to dogodi u testiranju, potvrdna stranica neka traži klik na gumb „Prijavi me” (POST) umjesto prijave već pri samom otvaranju linka.
 
 ### P-18 Čarobnjak za aktivaciju, korak 1: aktivacijski kod
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** na ekranu neaktivirane pločice posjetitelj upiše 8-znakovni aktivacijski kod. Ako je točan, ulazi u čarobnjak. Pokušaji su ograničeni.
 
@@ -999,7 +999,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
 **Procjena:** 2–3 sata.
 
 ### P-19 Čarobnjak, korak 2: podaci groba, lozinka i kontakt za prijavu
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** obitelj upiše naziv groba, oznaku grobnog mjesta, ime vlasnika, e-mail osobe koja će voditi profil i lozinku groba. Pločica se u jednoj transakciji aktivira i postaje QR oznaka novog groba.
 
@@ -1074,7 +1074,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
 > 🔁 **Predaja:** Petar predaje prijatelju predloške `templates/aktivacija/*.html` s popisom varijabli u `docs/predlosci.md` (uključujući `korak`, `ukupno_koraka` i greške forme) i CSV s demo aktivacijskim kodovima za lokalno testiranje. Time može krenuti **D-25**.
 
 ### P-21 Vlasnički dio: popis grobova i postavke groba
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** prijavljeni kontakt za prijavu na `/vlasnik/` vidi svoje grobove. Za svaki grob može promijeniti naziv i lozinku, uključiti ili isključiti javni prikaz i odjaviti sve uređaje.
 
@@ -1115,7 +1115,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
 **Procjena:** 3–4 sata.
 
 ### P-22 Vlasnički dio: pokojnici i srodnici
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** vlasnik dodaje, uređuje i briše pokojnike u svom grobu, određuje redoslijed i upravlja srodnicima (povezani pokojnik ili živuća osoba s pristankom).
 
@@ -1133,7 +1133,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
    - padajući izbornik vrste srodstva;
    - izbor „Pokojnik u ovom grobu” ili „Živuća osoba”;
    - za živuću osobu samo ime i obavezna kvačica „Osoba je pristala da se njezino ime prikaže na profilu” (vidi OP-6).
-4. Povezivanje na pokojnika u **drugom** grobu vlasnik radi upisom koda tog groba. Ponude se samo grobovi kojima je on kontakt za prijavu. Za ostale grobove to zasad radimo mi u adminu.
+4. Povezivanje na pokojnika u **drugom** grobu vlasnik radi odabirom iz padajućeg izbornika, grupiranog po grobovima (prvo „U ovom grobu”, zatim ostali grobovi). Ponude se samo grobovi kojima je on kontakt za prijavu, pa se kod drugog groba ne upisuje. Za ostale grobove to zasad radimo mi u adminu.
 5. Redoslijed pokojnika i srodnika: gumbi „Gore” i „Dolje” (HTMX). Povlačenje mišem nije potrebno.
 6. Dodavanje pokojnika u postojeći grob je u MVP-u slobodno, a izvještaj ga broji (P-37, OP-2).
 
@@ -1146,7 +1146,7 @@ Obitelj aktivira pločicu čarobnjakom, prijavljuje se e-mailom i upravlja grobo
 **Procjena:** 4–6 sati.
 
 ### P-23 Obiteljski link i njegovo poništavanje
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** vlasnik u postavkama groba vidi obiteljski link (`/g/<kod>/o/<token>/`) koji može kopirati ili podijeliti. Tko ga otvori, dobiva pristup bez lozinke. Gumb „Poništi link i napravi novi” odmah oduzima pristup svima koji su ušli preko starog linka.
 
@@ -1299,7 +1299,7 @@ Upload slika i videa s mobitela izravno u R2, pozadinska obrada i prikaz kroz po
 - Zaboravljen `region_name="auto"` i `signature_version="s3v4"`: R2 odbija potpis.
 
 ### P-27 Pozadinski zadaci s `django-q2`
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** postoji radni proces (*worker*) koji izvodi pozadinske zadatke iz baze. Probni zadatak pokrenut iz pogleda izvrši se izvan zahtjeva, a čišćenje starih pokušaja pokreće se po rasporedu.
 
@@ -1555,7 +1555,7 @@ Upload slika i videa s mobitela izravno u R2, pozadinska obrada i prikaz kroz po
 Poruke uz odobrenje vlasnika i gumb „Prijavi” na svakom sadržaju.
 
 ### P-33 Knjiga sjećanja s odobravanjem
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** posjetitelj s pristupom grobu ostavlja poruku na profilu pokojnika. Poruka je vidljiva tek kad je vlasnik odobri u vlasničkom dijelu, a vlasnik o novoj poruci dobiva e-mail.
 
@@ -1620,7 +1620,7 @@ Poruke uz odobrenje vlasnika i gumb „Prijavi” na svakom sadržaju.
 Udoban admin, izvoz groba, mjesečni izvještaj i pregled za partnera.
 
 ### P-35 Administracija: pregledi, pretraga i usluga postavljanja sadržaja
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** admin je udoban za svakodnevni rad: brza pretraga groba po kodu, nazivu, vlasniku i e-mailu, pregled potrošnje prostora po grobu, ručna promjena kontakta za prijavu i ulaz u vlasnički dio bilo kojeg groba za uslugu „pošaljite nam slike, mi postavimo”.
 
@@ -1651,7 +1651,9 @@ Udoban admin, izvoz groba, mjesečni izvještaj i pregled za partnera.
 **Procjena:** 3–4 sata.
 
 ### P-36 Izvoz sadržaja groba u ZIP
-- [ ] Gotovo
+- [x] Gotovo
+
+> Provjereno 22. 12. 2026.: `napuni_demo`, zatim `izvezi_grob` za „Obitelj Kovačić”. Raspakirani `index.html` otvoren je u Google Chromeu bez mreže (headless, `--proxy-server` na zatvoreni port i `--host-resolver-rules="MAP * ~NOTFOUND"`, uz `--log-net-log`). Stranica nije poslala nijedan mrežni zahtjev osim onih koje Chrome šalje i na praznoj stranici (`about:blank`), a na snimci zaslona vide se sva tri pokojnika, pet slika, video (učitano trajanje 0:06) i pet poruka. `index.html` ne sadrži nijedan `http`, a ZIP ni oznaku grobnog mjesta, ni hash, ni e-mail. Potpis i rok linka pokrivaju testovi u `jezgra/tests_izvoz.py`; preuzimanje sa stvarnog R2 još nije isprobano.
 
 **Cilj:** upravljačka naredba `python manage.py izvezi_grob <kod>` i admin akcija stvaraju ZIP sa svim podacima i obrađenim medijima groba te jednostavnom `index.html` stranicom koja se otvara bez interneta.
 
@@ -1726,7 +1728,7 @@ Udoban admin, izvoz groba, mjesečni izvještaj i pregled za partnera.
 **Procjena:** 4–5 sati.
 
 ### P-38 Pregled za partnera
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** korisnik povezan s partnerom prijavljuje se linkom na e-mail i na `/partner/` vidi broj pločica na zalihi, aktiviranih pločica, aktivacije po mjesecima i mjesečni izvještaj s CSV-om, i to samo za svog partnera.
 
@@ -1784,7 +1786,7 @@ PWA, demo podaci, objava na Render, provjera mjerila uspjeha, README i studija s
 > 🔁 **Predaja:** prijatelj predaje Petru ikone u `static/img/ikone/` (180, 192, 512 px i *maskable* 512 px) i boje teme (D-30). Time ovaj korak može krenuti.
 
 ### P-40 Demo podaci kroz upravljačku naredbu
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** naredba `python manage.py napuni_demo` na praznoj bazi stvara izmišljenog partnera, seriju demo pločica (neke aktivirane, neke ne), demo grob s više pokojnika, srodnicima, slikama, videom i odobrenim porukama te ispisuje kodove, lozinke i aktivacijske kodove za demonstraciju.
 

@@ -1,0 +1,16 @@
+{% load i18n %}<!DOCTYPE html>
+{# Greška na poslužitelju (P-38). Bez varijabli i bez base.html: prikazuje se i kad baza #}
+{# ili statičke datoteke ne rade, pa ne smije ništa učitavati ni dohvaćati.              #}
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% translate "Došlo je do greške" %}</title>
+</head>
+<body style="font-family: sans-serif; font-size: 1.125rem; margin: 0; padding: 1.5rem; line-height: 1.5;">
+  <h1 style="font-size: 1.5rem;">{% translate "Došlo je do greške" %}</h1>
+  <p>{% translate "Nešto nije u redu na našoj strani. Pokušajte ponovno za nekoliko minuta." %}</p>
+  <p><a href="/">{% translate "Početna stranica" %}</a></p>
+</body>
+</html>

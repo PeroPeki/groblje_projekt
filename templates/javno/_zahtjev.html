@@ -1,0 +1,24 @@
+{% load i18n %}
+{# Forma „Zatraži pristup”. HTMX je nakon slanja zamjenjuje porukom o uspjehu ili formom s greškama. #}
+{# Varijable: kod (str), forma (ZahtjevForm: polja ime, email, poruka), poslano (bool), polje_mamac (str) #}
+{# Obavezno: id="zahtjev"; na formi method="post", action, hx-post, hx-target="#zahtjev", hx-swap="outerHTML", #}
+{#           csrf_token i skriveno polje name="{{ polje_mamac }}" (mamac za botove, mora ostati nevidljivo i prazno). #}
+<section id="zahtjev" class="space-y-4">
+  {% if poslano %}
+    <p class="rounded-lg border p-4 font-semibold" role="status">{% translate "Zahtjev je poslan. Vlasnik će Vam se javiti." %}</p>
+  {% else %}
+    <h2 class="text-xl font-semibold">{% translate "Zatražite pristup" %}</h2>
+    <p>{% translate "Nemate lozinku? Pošaljite obitelji kratku poruku. Ako odobre zahtjev, e-mailom ćete dobiti link za pristup." %}</p>
+    <form method="post" action="{% url 'pristup:zahtjev' kod=kod %}"
+          hx-post="{% url 'pristup:zahtjev' kod=kod %}" hx-target="#zahtjev" hx-swap="outerHTML"
+          class="space-y-3 [&_input]:block [&_input]:w-full [&_input]:rounded-lg [&_input]:border [&_input]:p-3 [&_textarea]:block [&_textarea]:w-full [&_textarea]:rounded-lg [&_textarea]:border [&_textarea]:p-3">
+      {% csrf_token %}
+      {% include "aktivacija/_forma_polja.html" %}
+      <div class="hidden" aria-hidden="true">
+        <label for="id_{{ polje_mamac }}">{% translate "Ne ispunjavajte ovo polje" %}</label>
+        <input type="text" name="{{ polje_mamac }}" id="id_{{ polje_mamac }}" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="w-full rounded-lg bg-gray-900 px-5 py-3 text-lg text-white" type="submit">{% translate "Pošalji zahtjev" %}</button>
+    </form>
+  {% endif %}
+</section>

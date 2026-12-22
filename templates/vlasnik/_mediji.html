@@ -1,0 +1,25 @@
+{% load i18n %}
+{# HTMX dio popisa medija, koristi se i pri punom prikazu (vlasnik/mediji.html). Redak: _medij_redak.html. #}
+{# Varijable: kod (str), pokojnik (Pokojnik), mediji (lista Medij), ima_u_obradi (bool),              #}
+{#   iskoristenost (Iskoristenost: slika, max_slika, video_minuta, max_video_minuta, postotak_*).      #}
+{# Dok ima medija u obradi, popis se sam osvježava svakih 5 sekundi; osvježi se i nakon svakog slanja. #}
+<div id="mediji" class="space-y-4"
+     hx-get="{% url 'vlasnik:mediji' kod=kod pokojnik_id=pokojnik.pk %}"
+     hx-trigger="medij-poslan from:body{% if ima_u_obradi %}, every 5s{% endif %}"
+     hx-swap="outerHTML">
+  <section class="space-y-1 text-base">
+    <p>{% blocktranslate with broj=iskoristenost.slika max=iskoristenost.max_slika minuta=iskoristenost.video_minuta max_minuta=iskoristenost.max_video_minuta %}Grob: {{ broj }} od {{ max }} slika, {{ minuta }} od {{ max_minuta }} minuta videa{% endblocktranslate %}</p>
+    <progress class="w-full" max="100" value="{{ iskoristenost.postotak_slika }}" aria-label="{% translate 'slike' %}"></progress>
+    <progress class="w-full" max="100" value="{{ iskoristenost.postotak_videa }}" aria-label="{% translate 'video' %}"></progress>
+  </section>
+
+  {% if mediji %}
+    <ul class="space-y-4">
+      {% for medij in mediji %}
+        {% include "vlasnik/_medij_redak.html" %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "Još nema slika ni videa." %}</p>
+  {% endif %}
+</div>

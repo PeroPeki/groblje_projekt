@@ -29,6 +29,12 @@ class ObiteljskiLink(models.Model):
         verbose_name = _("obiteljski link")
         verbose_name_plural = _("obiteljski linkovi")
         ordering = ["-stvoreno"]
+        constraints = [
+            # Grob ima najviše jedan aktivan link (P-23); stari ostaju zapisani kao poništeni.
+            models.UniqueConstraint(
+                fields=["grob"], condition=models.Q(aktivan=True), name="jedan_aktivan_link_po_grobu"
+            ),
+        ]
 
     def __str__(self):
         stanje = _("aktivan") if self.aktivan else _("poništen")
@@ -36,14 +42,22 @@ class ObiteljskiLink(models.Model):
 
 
 class NeuspjeliPokusaj(models.Model):
-    """Pogrešna lozinka ili aktivacijski kod, za zaključavanje (P-13)."""
+    """Evidencija za ograničenja: pogrešna lozinka ili aktivacijski kod (P-13),
+    ali i poslani linkovi za prijavu (P-17). Granice su u OGRANICENJA_POKUSAJA."""
 
     class Vrsta(models.TextChoices):
         LOZINKA = "lozinka", _("lozinka groba")
         AKTIVACIJA = "aktivacija", _("aktivacijski kod")
+        PRIJAVA = "prijava", _("poslani link za prijavu")
+        ZAHTJEV = "zahtjev", _("zahtjev za pristup")  # P-24
+        PORUKA = "poruka", _("poruka u knjizi sjećanja")  # P-33
+        PRIJAVA_SADRZAJA = "prijava_sadrzaja", _("prijava sadržaja")  # P-34
+        ADMIN = "admin", _("prijava u administraciju")  # sigurnosni pregled, S-2
+        DEMO_ULAZ = "demo_ulaz", _("ulaz u javni demo")  # demo_ulaz: broji se svaki ulaz
+        AKTIVACIJA_KORAK2 = "aktivacija_korak2", _("korak 2 aktivacije")  # sigurnosni pregled, S-6
 
     vrsta = models.CharField(_("vrsta"), max_length=20, choices=Vrsta.choices)
-    cilj = models.CharField(_("cilj"), max_length=50, help_text=_("ID groba ili kod pločice"))
+    cilj = models.CharField(_("cilj"), max_length=50, help_text=_("ID groba, kod pločice ili otisak e-mail adrese"))
     ip = models.GenericIPAddressField(_("IP adresa"))
     vrijeme = models.DateTimeField(_("vrijeme"), auto_now_add=True)
 
