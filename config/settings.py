@@ -49,6 +49,8 @@ MIDDLEWARE = [
     # (preusmjeravanja, greške).
     "jezgra.middleware.NoIndexMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    # Statičke datoteke u produkciji (P-41): odmah ispod SecurityMiddleware, kako traži WhiteNoise.
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -121,6 +123,8 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# Ovdje collectstatic skuplja datoteke za produkciju (Dockerfile); mapa nije u Gitu.
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Tailwind: ulaz.css pišemo mi, izlaz.css generira Tailwind (nije u Gitu).
 TAILWIND_CLI_SRC_CSS = "tailwind/ulaz.css"
@@ -177,9 +181,15 @@ else:
 
 STORAGES = {
     "default": _POHRANA,
-    # U P-41 ovo postaje WhiteNoise CompressedManifestStaticFilesStorage.
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    # WhiteNoise (P-41): nazivi s otiskom sadržaja (izlaz.3f2a9c.css) i sažete kopije,
+    # pa ih preglednik smije dugo pamtiti. Popis naziva nastaje u collectstatic.
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+if "test" in sys.argv[1:2]:
+    # Testovi ne pokreću collectstatic, a bez popisa naziva {% static %} uz DEBUG=False javlja grešku.
+    STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
+    # WhiteNoise tada datoteke traži u static/, kao u razvoju, a ne u (praznom) STATIC_ROOT.
+    WHITENOISE_AUTOREFRESH = True
 
 
 # Ograničenja medija (odluke 12 i 18). Mijenjaju se samo ovdje.
@@ -241,6 +251,49 @@ IZA_PROXYJA = env.bool("IZA_PROXYJA", default=False)
 # Koliko posrednika stoji ispred aplikacije (svaki dopisuje jednu adresu na kraj
 # zaglavlja). Provjerava se pri objavi (P-42).
 PROXY_BROJ_POSREDNIKA = env.int("PROXY_BROJ_POSREDNIKA", default=1)
+
+
+# Produkcija (P-41). Zadane vrijednosti slijede DEBUG: lokalno (DEBUG=True) sve ostaje
+# kao dosad, a bez DEBUG-a (hosting) vrijede sigurne vrijednosti i kad varijabla nije upisana.
+
+# Adrese s kojih se smiju slati forme, s https:// (npr. https://vjecnaspomen.onrender.com).
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+if IZA_PROXYJA:
+    # Proxy hostinga prima HTTPS i javlja to ovim zaglavljem. Bez proxyja zaglavlje
+    # može poslati bilo tko, pa mu se tada ne vjeruje.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=not DEBUG)
+SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
+CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=not DEBUG)
+# HSTS: počinjemo sa sat vremena; kad sve radi preko HTTPS-a, povećati (npr. 31536000).
+SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0 if DEBUG else 3600)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=not DEBUG)
+# Preload tek s vlastitom domenom i HSTS-om od godinu dana (security.W021, README).
+SECURE_HSTS_PRELOAD = env.bool("SECURE_HSTS_PRELOAD", default=False)
+if "test" in sys.argv[1:2]:
+    # Testni klijent šalje zahtjeve preko HTTP-a; CI ih pokreće s DEBUG=False.
+    SECURE_SSL_REDIRECT = False
+
+# Greške 500 ispisuju se u izlaz (hosting ih sprema), bez tokena iz adrese
+# (config/dnevnik.py). Lokalno ih već ispisuje runserver.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "bez_tokena": {"()": "config.dnevnik.BezTokena"},
+        "samo_produkcija": {"()": "django.utils.log.RequireDebugFalse"},
+    },
+    "handlers": {
+        "greske_u_izlaz": {
+            "class": "logging.StreamHandler",
+            "level": "ERROR",
+            "filters": ["samo_produkcija", "bez_tokena"],
+        },
+    },
+    "loggers": {
+        "django.request": {"handlers": ["greske_u_izlaz"], "level": "ERROR"},
+    },
+}
 
 
 # QR kodovi: početak linka na pločici, VELIKIM slovima (odluka 18).
