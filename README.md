@@ -128,6 +128,22 @@ raspored (čišćenje starih pokušaja i nedovršenih uploada) vide se u adminu 
 *Django Q*. Obrada videa traži ffmpeg (`brew install ffmpeg`); ako nije u PATH-u,
 putanje se upisuju u `.env` kao `FFMPEG` i `FFPROBE`.
 
+### 8. Administracija i izvoz groba
+
+U adminu se grob traži po kodu, nazivu, vlasniku, e-mailu kontakta ili oznaci grobnog
+mjesta. Superuser uz svaki grob ima link „Otvori vlasnički dio” (usluga postavljanja
+sadržaja); svaki takav ulaz u tuđi grob bilježi se u log `vlasnik.dozvole`.
+
+Izvoz groba u ZIP (podaci, obrađeni mediji i `index.html` koji se otvara bez interneta):
+
+```
+python manage.py izvezi_grob PRB234 --izlaz izvoz-PRB234.zip
+```
+
+Isto radi akcija „Izvezi u ZIP” na popisu grobova: ZIP nastaje u pozadinskom zadatku
+(treba `qcluster`), a link za preuzimanje (vrijedi 24 sata) je pod *Izvozi grobova*.
+Izvozi stariji od 7 dana brišu se sami. Detalji su u `docs/modeli.md`.
+
 ### Česti problemi
 
 - **`ModuleNotFoundError: No module named 'django'`**: okruženje nije aktivirano.

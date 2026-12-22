@@ -6,6 +6,7 @@ from django.contrib import admin
 from django.urls import include, path
 from django.views import defaults
 
+from jezgra import izvoz
 from jezgra import views as jezgra
 
 urlpatterns = [
@@ -19,6 +20,7 @@ urlpatterns = [
     path("", include("pristup.urls")),
     path("", include("knjiga.urls")),
     path("partner/", include("partneri.urls")),
+    path("izvozi/<str:potpis>/", izvoz.preuzmi, name="preuzmi_izvoz"),
 ]
 
 # Vlastite stranice grešaka (P-38). Predložak 500 ne koristi bazu ni base.html.

@@ -21,6 +21,7 @@ erDiagram
   Pokojnik ||--o{ PrijavaSadrzaja : "prijave"
   Medij |o--o{ PrijavaSadrzaja : "prijavljen medij"
   PorukaSjecanja |o--o{ PrijavaSadrzaja : "prijavljena poruka"
+  Grob ||--o{ IzvozGroba : "izvozi (P-36)"
 
   Partner {
     string naziv
@@ -88,6 +89,12 @@ erDiagram
     string email
     string status
   }
+  IzvozGroba {
+    string status
+    string datoteka
+    int velicina_bajtova
+    datetime zavrseno
+  }
 ```
 
 Model `NeuspjeliPokusaj` (aplikacija `pristup`) nije vezan stranim ključem: bilježi
@@ -140,6 +147,45 @@ drugi korisnik i pada ako netko doda adresu, a ne doda je na popis u testu.
 
 Vlasnik mijenja naziv i lozinku groba, uključuje javni prikaz (uz izričitu potvrdu) i
 odjavljuje zapamćene uređaje. Oznaku grobnog mjesta i ime vlasnika samo vidi.
+
+Superuser ulazi u vlasnički dio svakog groba (usluga „pošaljite nam slike, mi
+postavimo”, P-35). Svaki njegov zahtjev u tuđem grobu bilježi se u log
+`vlasnik.dozvole` (razina WARNING): korisničko ime, ID, kod i ID groba, adresa i vrijeme.
+
+## Administracija (P-35)
+
+- Popis grobova traži se po kodu, nazivu, vlasniku, e-mailu kontakta, oznaci grobnog
+  mjesta i imenu pokojnika. Stupci broj pokojnika, broj slika i minute videa računaju se
+  podupitima u istom upitu kao popis (mediji s greškom se ne broje, kao u kvoti), pa broj
+  upita ne raste s brojem grobova. Superuser uz svaki grob vidi link „Otvori vlasnički dio”.
+- Promjena `kontakt_za_prijavu` traži polje „Razlog promjene i tko je potvrdio” (odluka
+  19). Zapis s vremenom, administratorom, starim i novim kontaktom i razlogom dodaje se na
+  kraj `Grob.napomena`. Administrator ili isključen račun ne može postati kontakt.
+- Mediji: akcija „Ponovno obradi” vraća medij sa statusom `greska` u obradu
+  (pozadinski zadatak `mediji.zadaci.obradi`), ako je izvornik još u pohrani.
+
+## Izvoz groba u ZIP (P-36)
+
+Logika je u `jezgra/izvoz.py`. ZIP sadrži `podaci.json`, `mediji/` (obrađene datoteke
+gotovih i neskrivenih medija, pod istim UUID imenima kao u pohrani) i `index.html`
+(predložak `izvoz/index.html`) koji se otvara bez interneta: samo relativni linkovi, stil
+u stranici, bez skripti, sav tekst escapean. U izvozu je ono što vidi posjetitelj s
+lozinkom: pokojnici, srodnici po istom pravilu kao na profilu (živuća osoba samo uz
+pristanak), odobrene i neskrivene poruke (ime autora, tekst, vrijeme). **Nema** hasha
+lozinke, oznake grobnog mjesta, napomene administratora ni ijednog e-maila.
+
+- Naredba `python manage.py izvezi_grob <KOD> [--izlaz putanja.zip] [--prepisi]` piše ZIP
+  na disk računala na kojem se pokreće.
+- Admin akcija „Izvezi u ZIP” (samo superuser) stvara `IzvozGroba` i pokreće pozadinski
+  zadatak `jezgra.zadaci.izvezi`. ZIP ide kroz `default_storage` pod
+  `izvozi/<KOD>-<datum>-<slučajni hex>.zip`.
+- `IzvozGroba` (status `u_izradi` / `gotov` / `greska`, ključ datoteke, veličina, tko je
+  zatražio) vidi samo superuser. Stupac „Preuzimanje” svaki put daje novi potpisani link
+  koji vrijedi 24 sata: uz R2 potpisuje ga R2 (`get_object`), a lokalno naš potpis prema
+  `/izvozi/<potpis>/`, koji radi samo uz `DEBUG=True` i bez R2 (kao lokalni prikaz medija).
+- Dnevni raspored „Brisanje izvoza starijih od 7 dana” (`jezgra.zadaci.obrisi_stare_izvoze`,
+  migracija `jezgra/0005`) briše zapise i datoteke starije od 7 dana, i datoteke u
+  `izvozi/` koje su ostale bez zapisa (npr. nakon brisanja groba).
 
 ## Aktivacija (P-18 do P-20)
 
