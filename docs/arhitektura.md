@@ -241,7 +241,7 @@ sequenceDiagram
 ```
 
 Video do 1 GB tako ne prolazi kroz naš poslužitelj. Vlasnički popis medija sam se osvježava
-(HTMX, svakih 5 s dok ima medija u obradi). Detalji obrade su u odjeljku
+(HTMX: dok je medij u obradi, svakih 5 s samo njegov redak, a cijeli popis nakon slanja). Detalji obrade su u odjeljku
 [Pohrana](#obrada-slika-i-videa).
 
 ### Knjiga sjećanja i prijave sadržaja

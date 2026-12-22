@@ -5,13 +5,28 @@
 {% if forma.non_field_errors %}
   <div class="font-semibold text-red-800" role="alert">{{ forma.non_field_errors }}</div>
 {% endif %}
+{% comment %}
+  Django polju sam dodaje aria-invalid i aria-describedby="<id>_helptext <id>_error",
+  pa pomoćni tekst i greške moraju imati baš te id-eve. Izbor (radio) ide u fieldset s legendom.
+{% endcomment %}
 {% for polje in forma %}
   <div class="space-y-1">
-    <label class="block font-semibold" for="{{ polje.id_for_label }}">{{ polje.label }}</label>
-    {{ polje }}
-    {% if polje.help_text %}<p class="text-base">{{ polje.help_text }}</p>{% endif %}
-    {% for greska in polje.errors %}
-      <p class="font-semibold text-red-800" role="alert">{{ greska }}</p>
-    {% endfor %}
+    {% if polje.use_fieldset %}
+      <fieldset class="space-y-1"{% if polje.aria_describedby %} aria-describedby="{{ polje.aria_describedby }}"{% endif %}>
+        <legend class="block font-semibold">{{ polje.label }}</legend>
+        {{ polje }}
+      </fieldset>
+    {% else %}
+      <label class="block font-semibold" for="{{ polje.id_for_label }}">{{ polje.label }}</label>
+      {{ polje }}
+    {% endif %}
+    {% if polje.help_text %}<p class="text-base" id="{{ polje.auto_id }}_helptext">{{ polje.help_text }}</p>{% endif %}
+    {% if polje.errors %}
+      <div id="{{ polje.auto_id }}_error">
+        {% for greska in polje.errors %}
+          <p class="font-semibold text-red-800" role="alert">{{ greska }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
 {% endfor %}

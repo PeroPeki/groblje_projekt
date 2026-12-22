@@ -1,0 +1,8 @@
+{% load i18n %}
+{# Traka iskorištenosti groba (dio vlasnik/_mediji.html). Varijable: iskoristenost (Iskoristenost), #}
+{#   oob (bool: True kad je šalje mediji.vlasnik.redak uz redak kojemu je obrada završila).          #}
+<section id="iskoristenost" class="space-y-1 text-base"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <p>{% blocktranslate with broj=iskoristenost.slika max=iskoristenost.max_slika minuta=iskoristenost.video_minuta max_minuta=iskoristenost.max_video_minuta %}Grob: {{ broj }} od {{ max }} slika, {{ minuta }} od {{ max_minuta }} minuta videa{% endblocktranslate %}</p>
+  <progress class="w-full" max="100" value="{{ iskoristenost.postotak_slika }}" aria-label="{% translate 'Iskorištenost slika' %}"></progress>
+  <progress class="w-full" max="100" value="{{ iskoristenost.postotak_videa }}" aria-label="{% translate 'Iskorištenost videa' %}"></progress>
+</section>

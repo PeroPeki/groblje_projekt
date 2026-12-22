@@ -24,8 +24,11 @@
 </head>
 {# hx-headers: svaki HTMX zahtjev šalje CSRF token, pa POST zahtjevi prolaze Djangovu zaštitu #}
 <body class="min-h-screen bg-white text-gray-900" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {# Prva stvar za tipkovnicu i čitač zaslona; vidi se tek kad dobije fokus. #}
+  <a class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:border focus:bg-white focus:px-4 focus:py-2 focus:text-lg focus:underline"
+     href="#sadrzaj">{% translate "Preskoči na sadržaj" %}</a>
   {% if demo_traka %}{% include "demo_ulaz/_traka.html" %}{% endif %}
-  <main>
+  <main id="sadrzaj">
     {% block sadrzaj %}{% endblock %}
   </main>
 </body>

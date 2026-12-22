@@ -2,16 +2,15 @@
 {# HTMX dio popisa medija, koristi se i pri punom prikazu (vlasnik/mediji.html). Redak: _medij_redak.html. #}
 {# Varijable: kod (str), pokojnik (Pokojnik), mediji (lista Medij), ima_u_obradi (bool),              #}
 {#   iskoristenost (Iskoristenost: slika, max_slika, video_minuta, max_video_minuta, postotak_*).      #}
-{# Dok ima medija u obradi, popis se sam osvježava svakih 5 sekundi; osvježi se i nakon svakog slanja. #}
+{# Cijeli popis osvježava se samo nakon slanja (medij-poslan). Dok je medij u obradi, svakih 5 s    #}
+{# osvježava se samo njegov redak (_medij_redak.html), pa polje opisa u drugom retku ostaje netaknuto. #}
 <div id="mediji" class="space-y-4"
      hx-get="{% url 'vlasnik:mediji' kod=kod pokojnik_id=pokojnik.pk %}"
-     hx-trigger="medij-poslan from:body{% if ima_u_obradi %}, every 5s{% endif %}"
+     hx-trigger="medij-poslan from:body"
      hx-swap="outerHTML">
-  <section class="space-y-1 text-base">
-    <p>{% blocktranslate with broj=iskoristenost.slika max=iskoristenost.max_slika minuta=iskoristenost.video_minuta max_minuta=iskoristenost.max_video_minuta %}Grob: {{ broj }} od {{ max }} slika, {{ minuta }} od {{ max_minuta }} minuta videa{% endblocktranslate %}</p>
-    <progress class="w-full" max="100" value="{{ iskoristenost.postotak_slika }}" aria-label="{% translate 'slike' %}"></progress>
-    <progress class="w-full" max="100" value="{{ iskoristenost.postotak_videa }}" aria-label="{% translate 'video' %}"></progress>
-  </section>
+  {% include "vlasnik/_iskoristenost.html" with oob=False %}
+  {# Obavijest za čitače zaslona kad obrada završi; puni je mediji.vlasnik.redak (hx-swap-oob). #}
+  <p id="mediji-obavijest" class="sr-only" role="status" aria-live="polite"></p>
 
   {% if mediji %}
     <ul class="space-y-4">

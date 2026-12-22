@@ -5,4 +5,4 @@
 {#   Bez njih se prijavljuje sam profil.                                                 #}
 {# Primjer u galeriji: {% include "javno/_prijavi_link.html" with medij=medij %}          #}
 <a class="text-base underline" rel="nofollow"
-   href="{% url 'knjiga:prijava' kod=kod pokojnik_id=pokojnik.pk %}{% if medij %}?medij={{ medij.pk }}{% elif poruka %}?poruka={{ poruka.pk }}{% endif %}">{% translate "Prijavi" %}</a>
+   href="{% url 'knjiga:prijava' kod=kod pokojnik_id=pokojnik.pk %}{% if medij %}?medij={{ medij.pk }}{% elif poruka %}?poruka={{ poruka.pk }}{% endif %}">{% translate "Prijavi" %}<span class="sr-only"> {% if medij %}{% if medij.vrsta == "video" %}{% translate "ovaj video" %}{% else %}{% translate "ovu sliku" %}{% endif %}{% elif poruka %}{% blocktranslate with ime=poruka.ime_autora %}poruku od {{ ime }}{% endblocktranslate %}{% else %}{% translate "ovaj profil" %}{% endif %}</span></a>

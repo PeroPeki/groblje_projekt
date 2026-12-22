@@ -11,12 +11,12 @@
       <form method="post" action="{% url 'vlasnik:poruka_odobri' kod=kod poruka_id=poruka.pk %}"
             hx-post="{% url 'vlasnik:poruka_odobri' kod=kod poruka_id=poruka.pk %}" hx-target="#poruka-{{ poruka.pk }}" hx-swap="outerHTML">
         {% csrf_token %}
-        <button class="rounded-lg bg-gray-900 px-5 py-3 text-white" type="submit">{% translate "Odobri" %}</button>
+        <button class="rounded-lg bg-gray-900 px-5 py-3 text-white" type="submit">{% translate "Odobri" %}<span class="sr-only">: {% blocktranslate with ime=poruka.ime_autora %}poruka od {{ ime }}{% endblocktranslate %}</span></button>
       </form>
       <form method="post" action="{% url 'vlasnik:poruka_odbij' kod=kod poruka_id=poruka.pk %}"
             hx-post="{% url 'vlasnik:poruka_odbij' kod=kod poruka_id=poruka.pk %}" hx-target="#poruka-{{ poruka.pk }}" hx-swap="outerHTML">
         {% csrf_token %}
-        <button class="rounded-lg border px-5 py-3" type="submit">{% translate "Odbij" %}</button>
+        <button class="rounded-lg border px-5 py-3" type="submit">{% translate "Odbij" %}<span class="sr-only">: {% blocktranslate with ime=poruka.ime_autora %}poruka od {{ ime }}{% endblocktranslate %}</span></button>
       </form>
     </div>
   {% elif poruka.status == "odobrena" %}
@@ -24,7 +24,7 @@
     <form method="post" action="{% url 'vlasnik:poruka_ukloni' kod=kod poruka_id=poruka.pk %}"
           hx-post="{% url 'vlasnik:poruka_ukloni' kod=kod poruka_id=poruka.pk %}" hx-target="#poruka-{{ poruka.pk }}" hx-swap="outerHTML">
       {% csrf_token %}
-      <button class="rounded-lg border px-5 py-3" type="submit">{% translate "Ukloni" %}</button>
+      <button class="rounded-lg border px-5 py-3" type="submit">{% translate "Ukloni" %}<span class="sr-only">: {% blocktranslate with ime=poruka.ime_autora %}poruka od {{ ime }}{% endblocktranslate %}</span></button>
     </form>
   {% else %}
     <p class="text-base font-semibold" role="status">{% translate "Poruka nije objavljena." %}</p>
