@@ -250,8 +250,11 @@ u [`docs/predlosci.md`](docs/predlosci.md).
 
 ### 8. E-mail u razvoju
 
-Lokalno se e-mailovi ne šalju, nego se ispisuju u terminal u kojem radi `runserver`.
-Link za prijavu (`/vlasnik/prijava/`) zato kopiraš iz terminala. Za stvarno slanje
+Lokalno se e-mailovi ne šalju, nego se ispisuju u terminal. Link za prijavu
+(`/vlasnik/prijava/`) šalje pozadinski proces, pa se ispisuje u terminalu u kojem radi
+`qcluster` (bez njega link ne stiže); ostali e-mailovi ispisuju se u terminalu
+`runserver`-a. Nakon aktivacije obitelj nije automatski prijavljena: na završnom ekranu
+traži link za prijavu, kao i inače (tako se ne otkriva postoji li račun s tom adresom). Za stvarno slanje
 upisuju se `EMAIL_*` varijable iz `.env.example`. Prijave sadržaja (gumb „Prijavi”)
 stižu na adresu iz `PRIJAVE_EMAIL`; bez nje su samo u adminu (*Prijave sadržaja*).
 
@@ -385,6 +388,9 @@ I bez Dockera, `runserver` uz `DEBUG=False` traži da se prije pokrene
 **Varijable na hostingu:** `SECRET_KEY` (novi), `DEBUG=False`, `ALLOWED_HOSTS`,
 `CSRF_TRUSTED_ORIGINS` (s `https://`), `DATABASE_URL`, `IZA_PROXYJA=True`,
 `QR_BAZNI_URL`, `EMAIL_*` i `DEFAULT_FROM_EMAIL`, `PRIJAVE_EMAIL` te `R2_*`.
+Uz `R2_BUCKET` obavezno upiši i `R2_ENDPOINT`: Content-Security-Policy (`config/csp.py`)
+iz njega dopušta slike, video i upload. Doda li se kasnije CDN ili vlastita domena za
+medije, treba je dodati u `config/csp.py`.
 Za javni demo i `DEMO_ULAZ=True`: u Renderu *Environment* dodaj varijablu, spremi (servis
 se ponovno pokrene), pa u *Shell* jednom pokreni `python manage.py napuni_demo --da-sigurno`.
 Od tada demo vraća dnevni raspored, a `/demo/` je ulaz za posjetitelje.
