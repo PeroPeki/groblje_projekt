@@ -50,3 +50,86 @@ jobs:
         run: python manage.py test
         env:
           DATABASE_URL: sqlite:///ci.sqlite3
+
+  # Objava (P-42): slika iz Dockerfilea za linux/amd64 (kao na Renderu), check --deploy s
+  # produkcijskim varijablama i kratka proba pokrenutog kontejnera s PostgreSQL-om.
+  slika:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          # Nije tajna: baza postoji samo dok traje provjera.
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Gradnja slike (linux/amd64)
+        run: docker build --platform linux/amd64 -t vjecnaspomen:ci .
+      - name: U slici nema .env
+        run: |
+          docker run --rm vjecnaspomen:ci ls -a /app > "$RUNNER_TEMP/datoteke.txt"
+          ! grep -qx '.env' "$RUNNER_TEMP/datoteke.txt"
+      - name: Produkcijske varijable (izmišljene, bez tajni)
+        run: |
+          {
+            echo "SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')"
+            echo "DEBUG=False"
+            echo "ALLOWED_HOSTS=localhost"
+            echo "DATABASE_URL=postgres://test:test@127.0.0.1:5432/test"
+            echo "IZA_PROXYJA=True"
+            echo "EMAIL_HOST=smtp.example.com"
+            echo "PORT=8000"
+          } > "$RUNNER_TEMP/slika.env"
+      - name: check --deploy (prihvaćena su samo mediji.W001 i security.W021, README)
+        run: |
+          docker run --rm --network host --env-file "$RUNNER_TEMP/slika.env" vjecnaspomen:ci \
+            python manage.py check --deploy > "$RUNNER_TEMP/check.txt" 2>&1 || { cat "$RUNNER_TEMP/check.txt"; exit 1; }
+          cat "$RUNNER_TEMP/check.txt"
+          nalazi=$(grep -oE '\([a-z_]+\.[EW][0-9]+\)' "$RUNNER_TEMP/check.txt" | sort -u | tr -d '()' | tr '\n' ' ')
+          test "$nalazi" = "mediji.W001 security.W021 "
+      - name: Pokretanje kontejnera (migracije, qcluster, gunicorn)
+        run: |
+          docker run -d --name vjecnaspomen --network host --env-file "$RUNNER_TEMP/slika.env" vjecnaspomen:ci
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8000/zdravlje/ && exit 0
+            sleep 2
+          done
+          exit 1
+      - name: Proba adresa
+        run: |
+          B=http://127.0.0.1:8000
+          kod() { curl -s -o /dev/null -w '%{http_code}' -H 'Host: localhost' "$@"; }
+          test "$(kod $B/)" = 301                                         # HTTPS preusmjeravanje
+          test "$(kod -H 'X-Forwarded-Proto: https' $B/)" = 200
+          test "$(kod -H 'X-Forwarded-Proto: https' $B/ovo-ne-postoji/)" = 404
+          curl -s -H 'Host: localhost' -H 'X-Forwarded-Proto: https' $B/ovo-ne-postoji/ | grep -q 'greske\|nije pronađena'
+          curl -sI -H 'Host: localhost' -H 'X-Forwarded-Proto: https' $B/ | grep -qi '^strict-transport-security'
+          curl -sI -H 'Host: localhost' -H 'X-Forwarded-Proto: https' $B/ | grep -qi '^x-robots-tag'
+          css=$(curl -s -H 'Host: localhost' -H 'X-Forwarded-Proto: https' $B/ | grep -oE '/static/css/izlaz\.[0-9a-f]+\.css' | head -1)
+          test -n "$css"
+          test "$(kod -H 'X-Forwarded-Proto: https' $B$css)" = 200
+      - name: qcluster izvršava zadatke
+        run: |
+          docker exec vjecnaspomen python manage.py shell --no-imports -c "
+          import time
+          from django_q.tasks import async_task, fetch
+          zadatak = async_task('math.floor', 2.5)
+          for _ in range(60):
+              rezultat = fetch(zadatak)
+              if rezultat:
+                  break
+              time.sleep(1)
+          assert rezultat and rezultat.success and rezultat.result == 2, 'qcluster nije izvršio zadatak'
+          print('qcluster radi')
+          "
+      - name: Zapis kontejnera (kad nešto ne uspije)
+        if: failure()
+        run: docker logs vjecnaspomen || true

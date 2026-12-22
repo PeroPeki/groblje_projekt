@@ -1,0 +1,93 @@
+# Render Blueprint (P-42): web servis iz Dockerfilea i PostgreSQL baza, oboje u Frankfurtu.
+# Upute korak po korak: README, „Objava na Render, korak po korak”.
+#
+# Sintaksa prema https://render.com/docs/blueprint-spec (provjereno u prosincu 2026).
+# Ovdje NEMA tajni: SECRET_KEY stvara Render, DATABASE_URL dolazi iz baze, a vrijednosti
+# sa `sync: false` Render traži u Dashboardu samo pri prvom stvaranju Blueprinta.
+#
+# PLAN I TROŠAK odabire Petar. Bez polja `plan` Render prema dokumentaciji uzima
+# 0.5c-512mb za web servis i 0.1c-256mb za bazu; oba su plaćena. Besplatni web plan
+# spava i ima premalo memorije za ffmpeg, a besplatna baza ima rok trajanja.
+# Cijene provjeri na https://render.com/pricing prije „Apply”. Regija se poslije ne mijenja.
+
+services:
+  - type: web
+    name: vjecnaspomen
+    runtime: docker
+    region: frankfurt
+    # plan: 0.5c-512mb   # odabire Petar (vidi gore)
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Objava tek kad na commitu u main prođu provjere (GitHub Actions, testovi.yml).
+    autoDeployTrigger: checksPass
+    # 200 ako baza odgovara; ova adresa nije preusmjerena na HTTPS (config/zdravlje.py).
+    healthCheckPath: /zdravlje/
+    envVars:
+      # --- bez tajni ---
+      - key: DEBUG
+        value: "False"
+      # Aplikacija je iza Renderova proxyja: HTTPS i IP posjetitelja iz X-Forwarded-For.
+      - key: IZA_PROXYJA
+        value: "True"
+      # Provjeriti nakon prve objave (README, ručne provjere): ograničenje pokušaja mora
+      # vidjeti stvarnu IP adresu posjetitelja, a ne adresu proxyja.
+      - key: PROXY_BROJ_POSREDNIKA
+        value: "1"
+      # Javni demo: /demo/ i dnevno vraćanje demoa (README, „Demo podaci”).
+      - key: DEMO_ULAZ
+        value: "True"
+      # gunicorn radnici (gunicorn.conf.py). Uz 512 MB memorije i ffmpeg u istom servisu
+      # više od 2 nije preporučljivo.
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      # ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS i QR_BAZNI_URL nisu potrebni: postavke ih
+      # izvode iz RENDER_EXTERNAL_HOSTNAME koji Render sam postavlja (npr.
+      # vjecnaspomen.onrender.com). S vlastitom domenom dodaj ih ručno u Dashboardu.
+      # SECURE_HSTS_SECONDS je zadano 3600; povećanje je opisano u README-u.
+
+      # --- tajne i vrijednosti koje stvara Render ---
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vjecnaspomen-baza
+          property: connectionString
+
+      # --- upisuje Petar u Dashboardu (sync: false) ---
+      # E-mail servis (SMTP). Bez EMAIL_HOST e-mailovi se samo ispisuju u log.
+      - key: EMAIL_HOST
+        sync: false
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      # Adresa pošiljatelja koju je e-mail servis potvrdio, npr. Vječna spomen <noreply@…>.
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      # Kamo stižu prijave sadržaja (gumb „Prijavi”).
+      - key: PRIJAVE_EMAIL
+        sync: false
+      # Cloudflare R2, produkcijski spremnik (docs/arhitektura.md). Bez R2_BUCKET mediji ne rade.
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ENDPOINT
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+
+databases:
+  - name: vjecnaspomen-baza
+    region: frankfurt
+    # plan: 0.1c-256mb   # odabire Petar (vidi gore)
+    postgresMajorVersion: "18"
+    databaseName: vjecnaspomen
+    user: vjecnaspomen
+    # Prazan popis: bazi se može pristupiti samo iz Renderove privatne mreže (web servis).
+    ipAllowList: []
