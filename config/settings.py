@@ -17,7 +17,12 @@ environ.Env.read_env(BASE_DIR / ".env")
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
+# Render sam postavlja RENDER_EXTERNAL_HOSTNAME (npr. vjecnaspomen.onrender.com), pa
+# adresu servisa ne treba upisivati ručno (P-42). Vlastita domena ide u ALLOWED_HOSTS.
+RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", default="")
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
 
 # Aplikacije
@@ -51,6 +56,8 @@ MIDDLEWARE = [
     "jezgra.middleware.NoIndexMiddleware",
     # CSP (S-10) odmah iza, da zaglavlje dobiju i odgovori ostalih međuslojeva.
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
+    # Provjera zdravlja za hosting (P-42): ispred SecurityMiddlewarea, bez preusmjeravanja na HTTPS.
+    "config.zdravlje.ZdravljeMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # Statičke datoteke u produkciji (P-41): odmah ispod SecurityMiddleware, kako traži WhiteNoise.
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -278,6 +285,8 @@ PROXY_BROJ_POSREDNIKA = env.int("PROXY_BROJ_POSREDNIKA", default=1)
 
 # Adrese s kojih se smiju slati forme, s https:// (npr. https://vjecnaspomen.onrender.com).
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+if RENDER_EXTERNAL_HOSTNAME and f"https://{RENDER_EXTERNAL_HOSTNAME}" not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
 if IZA_PROXYJA:
     # Proxy hostinga prima HTTPS i javlja to ovim zaglavljem. Bez proxyja zaglavlje
     # može poslati bilo tko, pa mu se tada ne vjeruje.
@@ -323,12 +332,18 @@ LOGGING["handlers"]["zapisi_u_izlaz"] = {
 }
 for _zapisnik in ("vlasnik.dozvole", "jezgra.izvoz"):
     LOGGING["loggers"][_zapisnik] = {"handlers": ["zapisi_u_izlaz"], "level": "INFO", "propagate": False}
+# Neposlani e-mailovi na rezerviranim domenama (P-42, config/posta.py): samo domena i broj.
+LOGGING["loggers"]["config.posta"] = {"handlers": ["zapisi_u_izlaz"], "level": "INFO", "propagate": False}
 
 
 # QR kodovi: početak linka na pločici, VELIKIM slovima (odluka 18).
 # Lokalno IP adresa računala u kućnoj mreži, da mobitel može otvoriti kod.
 
 QR_BAZNI_URL = env("QR_BAZNI_URL", default="HTTP://LOCALHOST:8000/G/").upper()
+# Na Renderu bez upisane vrijednosti: adresa servisa (P-42). Prije ispisa pravih pločica
+# s vlastitom domenom QR_BAZNI_URL treba upisati, jer se link na pločici više ne mijenja.
+if RENDER_EXTERNAL_HOSTNAME and not env("QR_BAZNI_URL", default=""):
+    QR_BAZNI_URL = f"HTTPS://{RENDER_EXTERNAL_HOSTNAME}/G/".upper()
 
 
 # Prijava vlasnika linkom na e-mail (odluka 3, P-17)
@@ -346,7 +361,8 @@ VLASNIK_PRIJAVA_SEKUNDI = 30 * 24 * 3600
 
 
 # E-mail. Bez EMAIL_HOST u .env poruke se samo ispisuju u terminal (lokalni razvoj),
-# a s njim se šalju preko SMTP poslužitelja (hosting, P-42).
+# a s njim se šalju preko SMTP poslužitelja (hosting, P-42). Poruke na rezervirane
+# domene (@example.com, .test, .invalid…) tada se ne šalju, nego samo bilježe (config/posta.py).
 
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Vječna spomen <noreply@localhost>")
 # Kamo stižu prijave sadržaja (gumb „Prijavi”, P-34). Bez adrese prijava ostaje samo u adminu.
@@ -355,7 +371,7 @@ PRIJAVE_EMAIL = env("PRIJAVE_EMAIL", default="")
 if env("EMAIL_HOST", default=""):
     MAILERS = {
         "default": {
-            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "BACKEND": "config.posta.SmtpBezRezerviranihDomena",
             "OPTIONS": {
                 "host": env("EMAIL_HOST"),
                 "port": env.int("EMAIL_PORT", default=587),
