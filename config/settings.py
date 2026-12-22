@@ -245,6 +245,9 @@ OGRANICENJA_POKUSAJA = {
     "poruka": {"po_ip": (5, 60), "po_cilju": (30, 60), "po_ip_ukupno": (5, 60)},
     # Prijave sadržaja (P-34): iste granice kao za poruke.
     "prijava_sadrzaja": {"po_ip": (5, 60), "po_cilju": (30, 60), "po_ip_ukupno": (5, 60)},
+    # Prijava u /admin/ (sigurnosni pregled, S-2): 5 pogrešnih s iste IP adrese za isto ime
+    # u 15 minuta, 10 s iste adrese za bilo koja imena, 20 za isto ime s bilo koje adrese u sat.
+    "admin": {"po_ip": (5, 15), "po_cilju": (20, 60), "po_ip_ukupno": (10, 15)},
 }
 
 # Na hostingu je aplikacija iza posrednika (proxyja), pa se IP adresa posjetitelja
