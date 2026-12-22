@@ -233,6 +233,15 @@ naredba odbija rad, osim sa zastavicom `--da-sigurno` (javni demo poslužitelj).
 Vlasnik i partner prijavljuju se na `/vlasnik/prijava/` svojom demo adresom; link
 se lokalno ispisuje u terminal.
 
+**Javni demo bez e-maila (`DEMO_ULAZ`).** Uz `DEMO_ULAZ=True` u `.env` postoji stranica
+`/demo/`: link na demo grob s lozinkom, neaktivirana demo pločica s aktivacijskim kodom i
+gumbi „Uđi kao demo vlasnik” i „Uđi kao demo partner”. Lozinka i kodovi tada nisu
+slučajni, nego izvedeni iz `SECRET_KEY`, pa ih stranica može prikazati, a u bazi su i dalje
+samo hashevi. U demo grobovima nisu mogući upload, slanje e-mailova, brisanje ni promjena
+postavki groba, a demo se svako jutro u 4 sata vraća na početno stanje (treba `qcluster`).
+Nakon uključivanja jednom pokreni `napuni_demo` (bez `--lozinka`), da lozinka i kodovi budu
+izvedeni. Zadano je `DEMO_ULAZ=False` i tada `/demo/` ne postoji.
+
 **Probni grobovi za rad na predlošcima:** `python manage.py napravi_probni_grob` stvara
 dva mala izmišljena groba (jedan s dva pokojnika, jedan s jednim) i ispisuje njihove
 adrese i lozinku. Radi samo uz `DEBUG=True`, ponovno pokretanje ne stvara duplikate, a
@@ -376,6 +385,9 @@ I bez Dockera, `runserver` uz `DEBUG=False` traži da se prije pokrene
 **Varijable na hostingu:** `SECRET_KEY` (novi), `DEBUG=False`, `ALLOWED_HOSTS`,
 `CSRF_TRUSTED_ORIGINS` (s `https://`), `DATABASE_URL`, `IZA_PROXYJA=True`,
 `QR_BAZNI_URL`, `EMAIL_*` i `DEFAULT_FROM_EMAIL`, `PRIJAVE_EMAIL` te `R2_*`.
+Za javni demo i `DEMO_ULAZ=True`: u Renderu *Environment* dodaj varijablu, spremi (servis
+se ponovno pokrene), pa u *Shell* jednom pokreni `python manage.py napuni_demo --da-sigurno`.
+Od tada demo vraća dnevni raspored, a `/demo/` je ulaz za posjetitelje.
 `IZA_PROXYJA=True` uključuje i `SECURE_PROXY_SSL_HEADER`, jer proxy hostinga
 javlja da je zahtjev stigao preko HTTPS-a, a IP adresa posjetitelja (za ograničenje
 pokušaja) čita se iz `X-Forwarded-For`.
