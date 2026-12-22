@@ -2,9 +2,13 @@
 
 from functools import partial
 
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 from django.views import defaults
+from django.views.decorators.csp import csp_override
+
+from config.csp import politika_stranice_greske
 
 from jezgra import izvoz
 from jezgra import views as jezgra
@@ -27,4 +31,7 @@ urlpatterns = [
 
 # Vlastite stranice grešaka (P-38). Predložak 500 ne koristi bazu ni base.html.
 handler404 = partial(defaults.page_not_found, template_name="greske/404.html")
-handler500 = partial(defaults.server_error, template_name="greske/500.html")
+# Stranica 500 ima vlastite stilove (ne učitava CSS), pa joj CSP dopušta umetnute stilove (S-10).
+handler500 = csp_override(politika_stranice_greske(settings.SECURE_CSP))(
+    partial(defaults.server_error, template_name="greske/500.html")
+)
