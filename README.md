@@ -27,7 +27,8 @@ Jedna web aplikacija, prilagođena prvenstveno mobitelu, s četiri vrste korisni
 
 - **Posjetitelj** skenira QR kod na grobu (`/g/K7M4QX`). Vidi zaključani ekran s nazivom
   groba i groblja, upiše lozinku groba i otvara popis pokojnika ili, ako je pokojnik jedan,
-  odmah njegov profil: biografija, odjeljak „Obitelj”, galerija, video i knjiga sjećanja.
+  odmah njegov profil: profilna slika, biografija, odjeljak „Obitelj”, galerija, video i
+  knjiga sjećanja.
   Uređaj se pamti 12 mjeseci. Rodbina na daljinu ulazi obiteljskim linkom, bez lozinke.
   Tko nema lozinku, šalje vlasniku zahtjev za pristup. Na svakom sadržaju je gumb „Prijavi”.
 - **Obitelj (vlasnik)** dobiva pločicu i aktivacijski kod na papiru. Čarobnjakom u četiri
@@ -87,8 +88,8 @@ flowchart LR
   isti odgovor.
 - **Tajne samo kao hash.** Lozinke grobova i aktivacijski kodovi spremaju se kao hash, a
   tokeni nastaju kroz `secrets`.
-- **Ograničenje pokušaja:** lozinka groba, aktivacijski kod, link za prijavu, zahtjevi,
-  poruke i prijave imaju granice po IP adresi i po cilju.
+- **Ograničenje pokušaja:** lozinka groba, aktivacijski kod, link za prijavu, prijava u
+  administraciju, zahtjevi, poruke i prijave imaju granice po IP adresi i po cilju.
 - **Potpisani kolačić pristupa** (12 mjeseci) s verzijom: vlasnik jednim klikom odjavljuje
   sve zapamćene uređaje, a poništeni obiteljski link odmah gubi pristup.
 - **Mediji samo preko potpisanih linkova** koji vrijede sat vremena; spremnik nije javan.
@@ -101,6 +102,7 @@ flowchart LR
   Oznaka grobnog mjesta nije vidljiva posjetiteljima, a partner ne vidi profile ni e-mailove.
 
 Gdje je koje pravilo provedeno u kodu: [`docs/arhitektura.md`](docs/arhitektura.md#sigurnosna-pravila-i-gdje-su-u-kodu).
+Nalazi sigurnosnog pregleda MVP-a, popravci i otvorena pitanja: [`docs/sigurnosni_pregled.md`](docs/sigurnosni_pregled.md).
 
 ## Tehnologije
 
@@ -287,8 +289,12 @@ stvaraš pod *Korisnici* (e-mail i partner); on se prijavljuje istim linkom na
 Izvoz groba u ZIP (podaci, obrađeni mediji i `index.html` koji se otvara bez interneta):
 
 ```
-python manage.py izvezi_grob <KOD> --izlaz izvoz.zip
+python manage.py izvezi_grob <KOD>
 ```
+
+Bez `--izlaz` ZIP se sprema kao `izvoz-<KOD>.zip` u trenutnu mapu. Takvi su ZIP-ovi u
+`.gitignore`, jer sadrže privatne podatke, a repozitorij je javan. Drugo ime ili mapu zadaješ
+s `--izlaz <putanja>.zip`; tada pazi da ZIP ne završi u Gitu.
 
 Isto radi akcija „Izvezi u ZIP” na popisu grobova: ZIP nastaje u pozadinskom zadatku
 (treba `qcluster`), a link za preuzimanje (vrijedi 24 sata) je pod *Izvozi grobova*.
@@ -308,6 +314,9 @@ Izvozi stariji od 7 dana brišu se sami. Detalji su u [`docs/modeli.md`](docs/mo
   `ffmpeg -version`; greške zadataka su u adminu pod *Django Q → Failed tasks*.
 - **Upload ili prikaz medija vraća 404 uz `DEBUG=False`:** lokalna pohrana radi samo uz
   `DEBUG=True`; bez toga treba R2 (provjera `mediji.W001`).
+- **Prijava u `/admin/` javlja „Previše pokušaja”:** nakon 5 pogrešnih lozinki s iste
+  adrese prijava je zaključana 15 minuta. Lokalno blokadu odmah ukidaš brisanjem zapisa:
+  `python manage.py shell -c "from pristup.models import NeuspjeliPokusaj; NeuspjeliPokusaj.objects.filter(vrsta='admin').delete()"`.
 - **Testovi padaju s `permission denied to create database`:** korisniku PostgreSQL-a
   nedostaje pravo `CREATEDB` (korak 4).
 
@@ -420,6 +429,7 @@ za zapise grešaka 500. Logovi samog hostinga (proxyja) su izvan aplikacije.
 | [`docs/odluke.md`](docs/odluke.md) | odluke o proizvodu, poslovnom modelu i tehnologiji, rječnik pojmova |
 | [`docs/arhitektura.md`](docs/arhitektura.md) | dijelovi aplikacije, tokovi, sigurnost, pozadinski zadaci, pohrana, produkcija |
 | [`docs/modeli.md`](docs/modeli.md) | dijagram modela i pravila koja iz njih slijede |
+| [`docs/sigurnosni_pregled.md`](docs/sigurnosni_pregled.md) | sigurnosni pregled MVP-a: nalazi, popravci i prijedlozi za odluke |
 | [`docs/predlosci.md`](docs/predlosci.md) | ugovor između pogleda i predložaka (varijable, forme, HTMX) |
 | [`docs/plan/`](docs/plan/) | planovi rada po koracima (razvoj i dizajn) |
 

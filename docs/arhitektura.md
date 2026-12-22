@@ -78,7 +78,7 @@ Adrese:
 | `/vlasnik/...` | kontakt za prijavu (i superuser) | `vlasnik`, a za medije i knjigu pogledi iz `mediji/vlasnik.py` i `knjiga/vlasnik.py` |
 | `/mediji/...` | upload iz čarobnjaka; lokalna pohrana (samo razvoj) | `mediji` |
 | `/partner/...` | korisnik povezan s partnerom | `partneri` |
-| `/admin/` | osoblje | sve aplikacije |
+| `/admin/` | osoblje (prijava s ograničenjem pokušaja, `jezgra.views.prijava_administratora`) | sve aplikacije |
 | `/izvozi/<potpis>/` | preuzimanje izvoza (samo razvoj, bez R2) | `jezgra` |
 
 Kanonska adresa groba je `/g/K7M4QX/`. Zapis iz QR koda (`HTTPS://.../G/K7M4QX`) i
@@ -116,7 +116,9 @@ flowchart TD
   `<id groba>:<verzija_pristupa>:<id obiteljskog linka ili ->`, bez lozinke.
 - **Profil** se traži tek nakon provjere pristupa i uvijek kroz grob (`grob.pokojnici`),
   pa zaključani ekran ne otkriva ni koji ID-evi pokojnika postoje. Srodnici i mediji
-  filtriraju se u pogledu (`srodnici_za_prikaz`, `mediji.prikaz.za_profil`).
+  filtriraju se u pogledu (`srodnici_za_prikaz`, `mediji.prikaz.za_profil`). Profilna
+  slika prikazuje se na profilu i na popisu pokojnika, ali samo kao gotova, neskrivena
+  slika baš tog pokojnika.
 - **Obiteljski link** (`/g/<KOD>/o/<token>/`): token od 43 znaka iz `secrets`, traži se
   zajedno s grobom iz adrese. Nakon ulaska preusmjerava na `/g/<KOD>/`, pa token ne ostaje
   u adresnoj traci. Grob ima najviše jedan aktivan link; poništavanje odmah stvara novi i
@@ -258,7 +260,8 @@ zahtjeve. ZIP ima `podaci.json`, obrađene medije i `index.html` koji se otvara 
 interneta. Sadrži samo ono što vidi posjetitelj s lozinkom: bez hasha lozinke, oznake
 grobnog mjesta, napomene administratora, e-mailova, skrivenih medija i neodobrenih poruka.
 
-- naredba `python manage.py izvezi_grob <KOD>` piše ZIP na disk;
+- naredba `python manage.py izvezi_grob <KOD>` piše ZIP na disk (zadano `izvoz-<KOD>.zip` u
+  trenutnoj mapi; taj je uzorak u `.gitignore`, jer je repozitorij javan);
 - admin akcija „Izvezi u ZIP” (superuser) pokreće pozadinski zadatak, a link za preuzimanje
   vrijedi 24 sata; izvozi stariji od 7 dana brišu se sami.
 
@@ -285,6 +288,7 @@ Detaljan dijagram i pravila su u [`modeli.md`](modeli.md). Ukratko:
 | Kodovi i tokeni iz `secrets` (abeceda bez 0/O, 1/I/L) | `jezgra/kodovi.py`, `pristup/models.py` (obiteljski link) | `jezgra/tests.py` |
 | Isti odgovor za nepostojeću i neaktiviranu pločicu, za sve vrste pogrešnog aktivacijskog koda i za postojeći i nepostojeći e-mail | `pristup/views.py` (`grob`), `aktivacija/views.py` (`unos_koda`, lažni hash), `vlasnik/views.py` (`prijava`) | `pristup/tests.py`, `aktivacija/tests.py`, `vlasnik/tests.py` |
 | Ograničenje pokušaja (lozinka, aktivacija, prijava, zahtjev, poruka, prijava sadržaja); tajna se ne provjerava dok traje blokada | `pristup/ogranicenja.py`, `OGRANICENJA_POKUSAJA` u `config/settings.py` | `pristup/tests.py` i testovi pojedinih aplikacija |
+| Prijava u `/admin/` s ograničenjem pokušaja (5 pogrešnih s iste adrese za isto ime u 15 min); korisničko ime se sprema samo kao HMAC otisak | `jezgra/views.py` (`prijava_administratora`), `OGRANICENJA_POKUSAJA["admin"]` | `jezgra/tests_sigurnost.py` |
 | Zaključani ekran prikazuje samo naziv groba i partnera; pristup se provjerava prije sadržaja | `pristup/views.py` (`zakljucani_ekran`, `profil`, `slika`), `knjiga/views.py` | `pristup/tests.py` |
 | Potpisani kolačić pristupa s verzijom i ID-em obiteljskog linka | `pristup/kolacici.py` | `pristup/tests.py`, `pristup/tests_obiteljski_link.py` |
 | Vlasnički dio: tuđi grob je 404; objekti kroz grob | `vlasnik/dozvole.py` (`vlasnik_groba`) | `vlasnik/tests.py` (`vlasnicki_urlovi`), `vlasnik/tests_dozvole.py` |
@@ -303,6 +307,9 @@ Detaljan dijagram i pravila su u [`modeli.md`](modeli.md). Ukratko:
 
 Testovi se pokreću na PostgreSQL-u i SQLite-u u GitHub Actions (`.github/workflows/testovi.yml`).
 Sigurnosni testovi pisani su prije koda (pravilo iz `CLAUDE.md`).
+
+Sigurnosni pregled MVP-a (22. 12. 2026.), s nalazima, popravcima, prijedlozima za odluke i
+popisom onoga što nije pregledano, je u [`sigurnosni_pregled.md`](sigurnosni_pregled.md).
 
 ## Pozadinski zadaci i raspored
 
