@@ -1,0 +1,25 @@
+# Ništa od ovoga ne smije ni ne treba biti u Docker slici (P-41).
+# Tajne i lokalni podaci
+.env
+.env.*
+!.env.example
+*.sqlite3
+media/
+demo/demo_pristup.csv
+upute.md
+
+# Okruženja, Git i alati
+.venv/
+venv/
+.git
+.github/
+.claude/
+**/__pycache__/
+*.py[co]
+.DS_Store
+
+# Nastaje pri gradnji slike
+staticfiles/
+static/css/izlaz.css
+.django_tailwind_cli/
+*.env
