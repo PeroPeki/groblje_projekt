@@ -3,6 +3,8 @@
 {# Varijable: kod (str), pokojnici (lista Pokojnik) #}
 {# Obavezno: id="pokojnici"; na formama hx-post, hx-target="#pokojnici", hx-swap="outerHTML", #}
 {#           csrf_token i name="smjer" (gore ili dolje). #}
+{# id-evi gumba su stalni: nakon zamjene HTMX vraća fokus na isti gumb (tipkovnica, čitač zaslona). #}
+{# Skriveni dio teksta gumba (sr-only) čitaču zaslona kaže na koga se „Gore” i „Dolje” odnose.      #}
 <div id="pokojnici">
   {% if pokojnici %}
     <ul class="space-y-3">
@@ -15,8 +17,8 @@
                 hx-post="{% url 'vlasnik:pokojnik_pomakni' kod=kod pokojnik_id=pokojnik.pk %}"
                 hx-target="#pokojnici" hx-swap="outerHTML" class="flex gap-2">
             {% csrf_token %}
-            <button class="rounded-lg border px-4 py-2" type="submit" name="smjer" value="gore" {% if forloop.first %}disabled{% endif %}>{% translate "Gore" %}</button>
-            <button class="rounded-lg border px-4 py-2" type="submit" name="smjer" value="dolje" {% if forloop.last %}disabled{% endif %}>{% translate "Dolje" %}</button>
+            <button class="rounded-lg border px-4 py-2" type="submit" name="smjer" value="gore" id="pokojnik-{{ pokojnik.pk }}-gore" {% if forloop.first %}disabled{% endif %}>{% translate "Gore" %}<span class="sr-only">: {{ pokojnik.ime }} {{ pokojnik.prezime }}</span></button>
+            <button class="rounded-lg border px-4 py-2" type="submit" name="smjer" value="dolje" id="pokojnik-{{ pokojnik.pk }}-dolje" {% if forloop.last %}disabled{% endif %}>{% translate "Dolje" %}<span class="sr-only">: {{ pokojnik.ime }} {{ pokojnik.prezime }}</span></button>
           </form>
         </li>
       {% endfor %}

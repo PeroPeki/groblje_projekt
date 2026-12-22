@@ -1,0 +1,13 @@
+# Tjedni prijedlozi novih verzija (P-42). Svaki stiže kao pull request i prolazi testove;
+# spaja ga Petar. Verzije u requirements.txt ostaju fiksne.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

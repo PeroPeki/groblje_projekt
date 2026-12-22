@@ -6,6 +6,7 @@ from .models import NeuspjeliPokusaj, ObiteljskiLink, ZahtjevZaPristup
 @admin.register(ObiteljskiLink)
 class ObiteljskiLinkAdmin(admin.ModelAdmin):
     list_display = ("grob", "aktivan", "stvoreno", "ponisteno_u")
+    list_select_related = ("grob__plocica",)  # bez upita po retku (N+1)
     list_filter = ("aktivan",)
     search_fields = ("grob__naziv", "grob__plocica__kod")
     # token je tajan kao lozinka: ne prikazujemo ga
@@ -27,6 +28,7 @@ class NeuspjeliPokusajAdmin(admin.ModelAdmin):
 @admin.register(ZahtjevZaPristup)
 class ZahtjevZaPristupAdmin(admin.ModelAdmin):
     list_display = ("ime", "email", "grob", "status", "stvoreno")
+    list_select_related = ("grob__plocica",)  # bez upita po retku (N+1)
     list_filter = ("status",)
     search_fields = ("ime", "email", "grob__naziv")
     raw_id_fields = ("grob",)

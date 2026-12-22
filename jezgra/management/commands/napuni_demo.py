@@ -57,16 +57,22 @@ class Command(BaseCommand):
 
         self.ispisi(rezultat.retci)
         putanja = Path(options["csv"])
-        putanja.parent.mkdir(parents=True, exist_ok=True)
-        with open(putanja, "w", newline="", encoding="utf-8") as datoteka:
-            pisac = csv.writer(datoteka)
-            pisac.writerow(STUPCI)
-            for redak in rezultat.retci:
-                pisac.writerow([getattr(redak, stupac) for stupac in STUPCI])
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"\nDemo je spreman ({rezultat.medija} medija obrađeno). Tablica je spremljena u {putanja}."
+        try:
+            putanja.parent.mkdir(parents=True, exist_ok=True)
+            with open(putanja, "w", newline="", encoding="utf-8") as datoteka:
+                pisac = csv.writer(datoteka)
+                pisac.writerow(STUPCI)
+                for redak in rezultat.retci:
+                    pisac.writerow([getattr(redak, stupac) for stupac in STUPCI])
+        except OSError as greska:
+            # U Docker slici mapa aplikacije nije zapisiva; demo je već stvoren i tablica ispisana.
+            self.stderr.write(
+                self.style.WARNING(f"Tablicu nije moguće spremiti u {putanja} ({greska.strerror}). Gore je ispisana.")
             )
+            putanja = None
+        spremljeno = f" Tablica je spremljena u {putanja}." if putanja else ""
+        self.stdout.write(
+            self.style.SUCCESS(f"\nDemo je spreman ({rezultat.medija} medija obrađeno).{spremljeno}")
         )
         self.stdout.write("Prijava vlasnika i partnera: upiši e-mail na stranici prijave; link stiže e-mailom.")
 

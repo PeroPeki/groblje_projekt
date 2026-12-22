@@ -10,7 +10,7 @@
       {% for slika in slike %}
         <li>
           <a href="{% url 'pristup:slika' kod=kod pokojnik_id=pokojnik.pk medij_id=slika.pk %}">
-            <img class="aspect-square w-full rounded object-cover" src="{{ slika.slicica.url }}"
+            <img class="aspect-square w-full rounded object-cover" src="{% if slika.slicica %}{{ slika.slicica.url }}{% else %}{{ slika.datoteka.url }}{% endif %}"
                  alt="{% if slika.opis %}{{ slika.opis }}{% else %}{% blocktranslate with broj=forloop.counter %}Slika {{ broj }}{% endblocktranslate %}{% endif %}"
                  loading="lazy">
           </a>

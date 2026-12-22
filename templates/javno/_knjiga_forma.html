@@ -1,14 +1,15 @@
 {% load i18n %}
 {# Forma „Ostavite poruku” (P-33). HTMX dio: odgovor na slanje zamjenjuje #knjiga-forma. #}
 {# Varijable: kod (str), pokojnik (Pokojnik), forma (PorukaForm ili None),              #}
-{#   poslano (bool), greska (str ili None, npr. previše poruka)                          #}
+{#   poslano (bool), greska (str ili None, npr. previše poruka),                         #}
+{#   razina_naslova (neobavezno: 1 na samostalnoj stranici knjiga_poruka.html, inače h3)  #}
 {# Obavezno: id="knjiga-forma", hx-post, hx-target, hx-swap, {% csrf_token %},           #}
 {#   name="ime_autora", name="tekst" i skriveno polje-mamac name="web_stranica".         #}
 <div id="knjiga-forma" class="space-y-3">
   {% if poslano %}
     <p class="rounded-lg border p-4 font-semibold" role="status">{% translate "Hvala. Poruka će biti vidljiva kad je obitelj odobri." %}</p>
   {% else %}
-    <h3 class="text-lg font-semibold">{% translate "Ostavite poruku" %}</h3>
+    <h{{ razina_naslova|default:"3" }} class="text-lg font-semibold">{% translate "Ostavite poruku" %}</h{{ razina_naslova|default:"3" }}>
     {% if greska %}<p class="font-semibold text-red-800" role="alert">{{ greska }}</p>{% endif %}
     <form class="space-y-3" method="post"
           action="{% url 'knjiga:nova_poruka' kod=kod pokojnik_id=pokojnik.pk %}"
@@ -26,7 +27,8 @@
           <div class="space-y-1">
             <label class="block font-semibold" for="{{ polje.id_for_label }}">{{ polje.label }}</label>
             {{ polje }}
-            {% for g in polje.errors %}<p class="font-semibold text-red-800" role="alert">{{ g }}</p>{% endfor %}
+            {# id je onaj koji Django sam upisuje u aria-describedby polja s greškom. #}
+            {% if polje.errors %}<div id="{{ polje.auto_id }}_error">{% for g in polje.errors %}<p class="font-semibold text-red-800" role="alert">{{ g }}</p>{% endfor %}</div>{% endif %}
           </div>
         {% endif %}
       {% endfor %}

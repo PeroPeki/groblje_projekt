@@ -17,9 +17,10 @@ Digitalna spomen-stranica uz QR pločicu na grobu: posjetitelj skenira kod, upi�
 5. [Pokretanje lokalno](#pokretanje-lokalno)
 6. [Testovi](#testovi)
 7. [Produkcija i Docker](#produkcija-i-docker)
-8. [Struktura projekta](#struktura-projekta)
-9. [Dokumentacija](#dokumentacija)
-10. [Tim](#tim)
+8. [Objava na Render, korak po korak](#objava-na-render-korak-po-korak)
+9. [Struktura projekta](#struktura-projekta)
+10. [Dokumentacija](#dokumentacija)
+11. [Tim](#tim)
 
 ## Što radi
 
@@ -355,6 +356,9 @@ python manage.py makemigrations --check --dry-run
 
 Na GitHubu sve to pri svakom pull requestu i spajanju u `main` pokreće GitHub Actions
 (`.github/workflows/testovi.yml`), na PostgreSQL-u 18 i na SQLite-u, uz `DEBUG=False`.
+Uz testove se gradi i Docker slika za linux/amd64, provjeri `check --deploy` s produkcijskim
+varijablama i kratko pokrene kontejner s PostgreSQL-om (`/zdravlje/`, HTTPS, 404, statika,
+`qcluster`). Dependabot (`.github/dependabot.yml`) tjedno predlaže nove verzije paketa i akcija.
 Lokalno se razvija na Pythonu 3.14, a GitHub Actions i Docker slika koriste 3.13. Zato u
 kodu ne koristimo mogućnosti koje postoje tek u 3.14.
 
@@ -394,6 +398,10 @@ medije, treba je dodati u `config/csp.py`.
 Za javni demo i `DEMO_ULAZ=True`: u Renderu *Environment* dodaj varijablu, spremi (servis
 se ponovno pokrene), pa u *Shell* jednom pokreni `python manage.py napuni_demo --da-sigurno`.
 Od tada demo vraća dnevni raspored, a `/demo/` je ulaz za posjetitelje.
+Na Renderu se adresa servisa (`RENDER_EXTERNAL_HOSTNAME`) sama dodaje u `ALLOWED_HOSTS` i
+`CSRF_TRUSTED_ORIGINS`, a bez upisanog `QR_BAZNI_URL` QR kodovi vode na nju. Na hostingu
+(`EMAIL_HOST` upisan) poruke na rezervirane domene poput `@example.com` se ne šalju, nego se
+samo bilježe (`config/posta.py`). Provjera zdravlja je `/zdravlje/` (`config/zdravlje.py`).
 `IZA_PROXYJA=True` uključuje i `SECURE_PROXY_SSL_HEADER`, jer proxy hostinga
 javlja da je zahtjev stigao preko HTTPS-a, a IP adresa posjetitelja (za ograničenje
 pokušaja) čita se iz `X-Forwarded-For`.
@@ -419,6 +427,96 @@ link za prijavu u upitu (`?sesame=…`). gunicorn zato zapisuje samo vrijeme, me
 skraćenu putanju (`/g/K7M4QX/o/***/`), status, veličinu i trajanje, bez IP adrese,
 upita, Referera i kolačića (`gunicorn.conf.py`, `config/dnevnik.py`). Isto vrijedi
 za zapise grešaka 500. Logovi samog hostinga (proxyja) su izvan aplikacije.
+
+## Objava na Render, korak po korak
+
+Sve što se može pripremiti u kodu je spremno: `render.yaml` (Render Blueprint), Docker slika,
+provjera zdravlja `/zdravlje/` i filtar e-mailova. Ostaju računi, tajne i odluka o trošku.
+Tajne se upisuju samo u Render i Cloudflare, nikad u Git, `.env.example` ni u poruke.
+
+**1. Cloudflare R2 (mediji).** Prati [Upute za Petra: Cloudflare R2](docs/arhitektura.md#upute-za-petra-cloudflare-r2-još-nije-napravljeno):
+spremnik `vjecnaspomen-prod` u EU, bez javnog pristupa i bez vlastite domene; API token
+*Object Read & Write* samo za taj spremnik; pravilo koje briše `ulaz/` nakon 2 dana; CORS koji
+dopušta `PUT` samo s adrese demoa. Adresa je `https://<naziv servisa>.onrender.com`: servis se u
+`render.yaml` zove `vjecnaspomen`, a ako je naziv zauzet, Render doda nastavak. Zato CORS
+provjeri i dopuni nakon koraka 3. Zapiši četiri vrijednosti: `R2_BUCKET`, `R2_ENDPOINT`
+(EU endpoint, `https://<account_id>.eu.r2.cloudflarestorage.com`), `R2_ACCESS_KEY_ID` i
+`R2_SECRET_ACCESS_KEY`.
+
+**2. E-mail servis (SMTP).** Bilo koji servis koji nudi SMTP, po mogućnosti s poslužiteljima
+u EU (OP-8); za demo je dovoljan besplatni plan. Trebaju: adresa SMTP poslužitelja (`EMAIL_HOST`),
+korisničko ime (`EMAIL_HOST_USER`), lozinka ili SMTP ključ (`EMAIL_HOST_PASSWORD`) i adresa
+pošiljatelja koju je servis potvrdio (`DEFAULT_FROM_EMAIL`, npr. `Vječna spomen <adresa>`).
+Aplikacija koristi port 587 sa STARTTLS-om (`EMAIL_PORT` i `EMAIL_USE_TLS` već su u
+`render.yaml`). Ako servis traži SPF ili DKIM, postavi ih; bez vlastite domene poruke mogu
+završiti u neželjenoj pošti. Poruke na rezervirane domene (`@example.com`, `@example.org`,
+`.test`, `.invalid` i slične, RFC 2606 i 6761) aplikacija ne šalje, nego ih samo zabilježi
+u log (`config/posta.py`), pa demo računi ne troše kvotu servisa.
+
+**3. Render Blueprint.** Na Renderu: *New → Blueprint*, odaberi GitHub repozitorij i granu
+`main`. Render pročita `render.yaml` i ponudi web servis `vjecnaspomen` (Docker, Frankfurt,
+provjera zdravlja `/zdravlje/`) i bazu `vjecnaspomen-baza` (PostgreSQL 18, Frankfurt,
+dostupna samo iz Renderove privatne mreže). **Prije „Apply” odaberi plan i provjeri cijenu**
+za oba: `render.yaml` namjerno nema plana, a bez njega Render uzima najmanje plaćene planove.
+Besplatni web plan spava i ima premalo memorije za ffmpeg. Regija se poslije ne može promijeniti.
+Objava se pokreće sama nakon spajanja u `main`, tek kad prođu provjere na GitHubu
+(`autoDeployTrigger: checksPass`).
+
+**4. Upis tajni.** Pri stvaranju Blueprinta Render traži vrijednosti označene sa `sync: false`:
+
+| Varijabla | Što upisati |
+|---|---|
+| `EMAIL_HOST`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | podaci SMTP servisa iz koraka 2 |
+| `DEFAULT_FROM_EMAIL` | potvrđena adresa pošiljatelja |
+| `PRIJAVE_EMAIL` | adresa na koju stižu prijave sadržaja |
+| `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | vrijednosti iz koraka 1 |
+
+`SECRET_KEY` stvara Render, a `DATABASE_URL` dolazi iz baze. `ALLOWED_HOSTS`,
+`CSRF_TRUSTED_ORIGINS` i `QR_BAZNI_URL` ne treba upisivati: izvode se iz adrese servisa
+(`RENDER_EXTERNAL_HOSTNAME`, koju Render postavlja sam). Kasnije se varijable mijenjaju u
+*Environment*; nakon spremanja servis se ponovno pokrene. Bez `R2_*` aplikacija radi, ali
+upload i prikaz medija ne rade; bez `EMAIL_HOST` e-mailovi se samo ispisuju u log.
+
+**5. Prvi deploy.** Render gradi Docker sliku (nekoliko minuta), a `pokreni.sh` izvrši
+migracije i pokrene `qcluster` i gunicorn. Objava uspije kad `/zdravlje/` vrati 200 (baza
+odgovara); ako to ne uspije u 15 minuta, Render je otkaže i ostavi prethodnu verziju.
+Greške se vide u *Logs*; u logu nema tokena ni IP adresa (vidi *Logovi bez tajni* gore).
+
+**6. Administrator i demo podaci.** U *Shell* servisa (dostupan na plaćenom planu):
+
+```
+python manage.py createsuperuser
+python manage.py napuni_demo --da-sigurno --csv /tmp/demo_pristup.csv
+```
+
+`napuni_demo` treba R2 (demo slike i video spremaju se kao i svaki upload). Mapa aplikacije u
+slici nije zapisiva, pa tablica s kodovima ide u `/tmp`, koji nestaje pri sljedećem
+pokretanju; tablicu iz terminala spremi privatno. Ne zadaji `--lozinka`: uz `DEMO_ULAZ=True`
+lozinka i kodovi izvode se iz `SECRET_KEY`. Promijeni li se `SECRET_KEY`, ponovno pokreni
+`napuni_demo`.
+
+**7. `DEMO_ULAZ`.** U `render.yaml` je `DEMO_ULAZ=True`: postoji `/demo/`, a demo se svako
+jutro u 4 sata vraća na početno stanje. Za isključivanje u *Environment* upiši
+`DEMO_ULAZ=False`; tada je `/demo/` 404.
+
+**8. Ručne provjere** nakon objave (ne mogu se napraviti bez stvarnog servisa):
+
+- `curl -I http://<adresa>/` preusmjerava na `https://`, a odgovor preko HTTPS-a ima
+  `Strict-Transport-Security` i `X-Robots-Tag`; `https://<adresa>/zdravlje/` vraća `ok`;
+- `/g/<demo-kod>/` na mobitelu otvara zaključani ekran, a lozinka iz `/demo/` otvara profil;
+- prijava linkom stiže na tvoj stvarni e-mail (ne `@example.com`);
+- upload slike i videa s mobitela radi i obrađuje se (ako ne radi, prvo provjeri CORS na R2);
+- ograničenje pokušaja vidi stvarnu IP adresu (`PROXY_BROJ_POSREDNIKA=1`): nakon 5 pogrešnih
+  lozinki na Wi-Fiju grob je zaključan, a s istog mobitela preko mobilnih podataka nije.
+  Ako je zaključan i tamo, aplikacija vidi adresu proxyja i vrijednost treba promijeniti;
+- u *Logs* i u repozitoriju nema tajni.
+
+**9. HSTS kasnije.** Počinje se sa `SECURE_HSTS_SECONDS=3600` (sat vremena). Kad nekoliko dana
+sve radi preko HTTPS-a, u *Environment* upiši `SECURE_HSTS_SECONDS=31536000` (godina). Preglednici
+to pamte i ne može se brzo vratiti. `SECURE_HSTS_PRELOAD` uključuje se tek s vlastitom domenom.
+S vlastitom domenom dodaj i `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` (s `https://`) i
+`QR_BAZNI_URL` (prije ispisa pravih pločica, jer se link na pločici više ne mijenja) te adresu
+u CORS na R2.
 
 ## Struktura projekta
 

@@ -47,6 +47,7 @@ urlpatterns = [
     re_path(rf"^{KOD}/pokojnik/{ID}/mediji/$", mediji.popis, name="mediji"),
     re_path(rf"^{KOD}/mediji/priprema/$", mediji.priprema, name="mediji_priprema"),
     re_path(rf"^{KOD}/mediji/{MEDIJ}/poslano/$", mediji.poslano, name="medij_poslano"),
+    re_path(rf"^{KOD}/mediji/{MEDIJ}/$", mediji.redak, name="medij_redak"),
     re_path(rf"^{KOD}/mediji/{MEDIJ}/opis/$", mediji.opis, name="medij_opis"),
     re_path(rf"^{KOD}/mediji/{MEDIJ}/pomakni/$", mediji.pomakni, name="medij_pomakni"),
     re_path(rf"^{KOD}/mediji/{MEDIJ}/profilna/$", mediji.profilna, name="medij_profilna"),

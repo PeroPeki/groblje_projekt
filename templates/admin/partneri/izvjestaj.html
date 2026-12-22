@@ -19,18 +19,18 @@
 {% if izvjestaj %}
   <h2>{{ izvjestaj.partner.naziv }}: {{ izvjestaj.pocetak|date:"F Y." }}</h2>
   <table>
-    <tr><th>{% translate "Aktivirane pločice" %}</th><td>{{ izvjestaj.broj }}</td></tr>
-    <tr><th>{% translate "Ukupno" %}</th><td>{{ izvjestaj.ukupno }} €</td></tr>
-    <tr><th>{% translate "Postotak partnera" %}</th><td>{{ izvjestaj.postotak }} %</td></tr>
-    <tr><th>{% translate "Udio partnera" %}</th><td>{{ izvjestaj.udio_partnera }} €</td></tr>
-    <tr><th>{% translate "Naš dio" %}</th><td>{{ izvjestaj.nama }} €</td></tr>
-    <tr><th>{% translate "Dodatni pokojnici u postojećim grobovima" %}</th><td>{{ izvjestaj.dodatni_pokojnici }}</td></tr>
+    <tr><th scope="row">{% translate "Aktivirane pločice" %}</th><td>{{ izvjestaj.broj }}</td></tr>
+    <tr><th scope="row">{% translate "Ukupno" %}</th><td>{{ izvjestaj.ukupno }} €</td></tr>
+    <tr><th scope="row">{% translate "Postotak partnera" %}</th><td>{{ izvjestaj.postotak }} %</td></tr>
+    <tr><th scope="row">{% translate "Udio partnera" %}</th><td>{{ izvjestaj.udio_partnera }} €</td></tr>
+    <tr><th scope="row">{% translate "Naš dio" %}</th><td>{{ izvjestaj.nama }} €</td></tr>
+    <tr><th scope="row">{% translate "Dodatni pokojnici u postojećim grobovima" %}</th><td>{{ izvjestaj.dodatni_pokojnici }}</td></tr>
   </table>
   <p><a href="{{ url_csv }}">{% translate "Preuzmi CSV" %}</a></p>
   <table>
     <thead><tr>
-      <th>{% translate "Kod pločice" %}</th><th>{% translate "Serija" %}</th><th>{% translate "Datum aktivacije" %}</th>
-      <th>{% translate "Naziv groba" %}</th><th>{% translate "Oznaka grobnog mjesta" %}</th><th>{% translate "Cijena" %}</th>
+      <th scope="col">{% translate "Kod pločice" %}</th><th scope="col">{% translate "Serija" %}</th><th scope="col">{% translate "Datum aktivacije" %}</th>
+      <th scope="col">{% translate "Naziv groba" %}</th><th scope="col">{% translate "Oznaka grobnog mjesta" %}</th><th scope="col">{% translate "Cijena" %}</th>
     </tr></thead>
     <tbody>
       {% for plocica in izvjestaj.aktivirane %}

@@ -297,6 +297,7 @@ class DozvoleTest(VlasnickiDioBaza):
             ("post", f"/vlasnik/{kod}/mediji/{d}/pomakni/", {"smjer": "gore"}),
             ("post", f"/vlasnik/{kod}/mediji/{d}/profilna/", {}),
             ("get", f"/vlasnik/{kod}/mediji/{d}/obrisi/", {}),
+            ("get", f"/vlasnik/{kod}/mediji/{d}/", {}),
         ]
 
     def test_popis_pokriva_sve_vlasnicke_urlove(self):

@@ -55,7 +55,7 @@ class PrijavaSadrzajaAdmin(admin.ModelAdmin):
         "rok_prekoracen",
     )
     list_filter = (PrekoracenRokFilter, "status", "razlog")
-    list_select_related = ("pokojnik", "medij", "poruka")
+    list_select_related = ("pokojnik", "medij__pokojnik", "poruka")  # medij se ispisuje s pokojnikom
     ordering = (PRVO_OSOBNI_ZAHTJEVI, "-stvoreno")
     search_fields = ("opis", "email_prijavitelja", "pokojnik__ime", "pokojnik__prezime")
     raw_id_fields = ("pokojnik", "medij", "poruka")

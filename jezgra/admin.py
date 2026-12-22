@@ -349,6 +349,7 @@ class PokojnikAdmin(admin.ModelAdmin):
 @admin.register(Srodnik)
 class SrodnikAdmin(admin.ModelAdmin):
     list_display = ("__str__", "pokojnik", "pristanak_na_prikaz")
+    list_select_related = ("pokojnik", "povezani_pokojnik")  # __str__ ispisuje povezanog pokojnika
     list_filter = ("vrsta_srodstva", "pristanak_na_prikaz")
     search_fields = ("ime_i_prezime", "pokojnik__ime", "pokojnik__prezime")
     raw_id_fields = ("pokojnik", "povezani_pokojnik")

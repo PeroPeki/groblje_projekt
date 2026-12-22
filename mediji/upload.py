@@ -42,14 +42,14 @@ def _greska(poruka, status=400):
 def priprema(request, grob, poslano_url):
     """`poslano_url(medij)` daje adresu na koju preglednik javlja kraj slanja."""
     if len(request.body) > NAJVECI_ZAHTJEV_PRIPREME:
-        return _greska(_("Neispravan zahtjev."))
+        return _greska(_("Slanje nije uspjelo. Osvježite stranicu i pokušajte ponovno."))
     try:
         podaci = json.loads(request.body)
         if not isinstance(podaci, dict):
             raise ValueError
         pokojnik_id = int(podaci.get("pokojnik_id"))
     except (ValueError, TypeError):
-        return _greska(_("Neispravan zahtjev."))
+        return _greska(_("Slanje nije uspjelo. Osvježite stranicu i pokušajte ponovno."))
     pokojnik = get_object_or_404(grob.pokojnici, pk=pokojnik_id)
     naziv = str(podaci.get("naziv", ""))[:255]
 
