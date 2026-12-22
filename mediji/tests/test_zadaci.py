@@ -27,7 +27,8 @@ class PostavkeRedaTest(TestCase):
 
     def test_raspored_iz_migracije(self):
         funkcije = set(Schedule.objects.filter(schedule_type=Schedule.DAILY).values_list("func", flat=True))
-        self.assertEqual(funkcije, {"mediji.zadaci.ocisti_pokusaje", "mediji.zadaci.ocisti_nedovrsene"})
+        # Druge aplikacije dodaju svoje (npr. jezgra: brisanje starih izvoza, P-36).
+        self.assertLessEqual({"mediji.zadaci.ocisti_pokusaje", "mediji.zadaci.ocisti_nedovrsene"}, funkcije)
 
     def test_ciscenje_pokusaja_zove_naredbu(self):
         with mock.patch("mediji.zadaci.call_command") as naredba:

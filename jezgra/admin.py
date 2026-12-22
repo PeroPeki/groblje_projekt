@@ -2,15 +2,18 @@ import math
 
 from django import forms
 from django.contrib import admin, messages
+from django.core.files.storage import default_storage
 from django.db import transaction
 from django.db.models import Count, OuterRef, Subquery, Sum
 from django.db.models.functions import Coalesce
+from django.template.defaultfilters import filesizeformat
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
-from django.utils.translation import gettext
+from django.utils.translation import gettext, ngettext
+from django_q.tasks import async_task
 from django.utils.translation import gettext_lazy as _
 
 from korisnici.models import Korisnik
@@ -19,7 +22,8 @@ from pristup.models import ObiteljskiLink
 
 from .forms import NovaSerijaForm
 from .kodovi import novi_aktivacijski_kod, novi_kod_plocice
-from .models import Grob, Partner, Plocica, Pokojnik, SerijaPlocica, Srodnik
+from .izvoz import potpisani_link
+from .models import Grob, IzvozGroba, Partner, Plocica, Pokojnik, SerijaPlocica, Srodnik
 from .qr import zip_s_qr_kodovima
 
 admin.site.site_header = _("Vječna spomen – administracija")
@@ -216,6 +220,7 @@ class GrobAdmin(admin.ModelAdmin):
     readonly_fields = ("otvori_vlasnicki_dio", "verzija_pristupa", "stvoreno", "promijenjeno")
     autocomplete_fields = ("plocica", "kontakt_za_prijavu")
     inlines = [PokojnikInline, ObiteljskiLinkInline]
+    actions = ["izvezi_zip"]
 
     def get_queryset(self, request):
         # Brojevi su podupiti u istom upitu kao popis, pa broj upita ne raste s brojem
@@ -236,6 +241,28 @@ class GrobAdmin(admin.ModelAdmin):
                 sekundi_videa=_podupit(mediji.filter(vrsta=Medij.Vrsta.VIDEO), Sum("trajanje_sekundi")),
             )
         )
+
+    def get_actions(self, request):
+        akcije = super().get_actions(request)
+        # Izvoz sadrži sav sadržaj groba, pa ga pokreće samo superuser.
+        if not request.user.is_superuser:
+            akcije.pop("izvezi_zip", None)
+        return akcije
+
+    @admin.action(description=_("Izvezi u ZIP (podaci, mediji i stranica bez interneta)"))
+    def izvezi_zip(self, request, queryset):
+        """Izvoz ide u pozadinski zadatak (P-36): veliki grob ima i 2 GB medija."""
+        broj = 0
+        for grob in queryset:
+            izvoz = IzvozGroba.objects.create(grob=grob, zatrazio=request.user)
+            transaction.on_commit(lambda pk=izvoz.pk: async_task("jezgra.zadaci.izvezi", pk))
+            broj += 1
+        poruka = ngettext(
+            "Izvoz je pokrenut za %(broj)s grob. Link za preuzimanje pojavit će se pod „%(popis)s” kad ZIP bude gotov.",
+            "Izvoz je pokrenut za %(broj)s groba. Linkovi za preuzimanje pojavit će se pod „%(popis)s” kad ZIP-ovi budu gotovi.",
+            broj,
+        ) % {"broj": broj, "popis": IzvozGroba._meta.verbose_name_plural}
+        self.message_user(request, poruka)
 
     def get_list_display(self, request):
         # Vlasnički dio tuđeg groba otvara samo superuser (vlasnik.dozvole).
@@ -325,3 +352,57 @@ class SrodnikAdmin(admin.ModelAdmin):
     list_filter = ("vrsta_srodstva", "pristanak_na_prikaz")
     search_fields = ("ime_i_prezime", "pokojnik__ime", "pokojnik__prezime")
     raw_id_fields = ("pokojnik", "povezani_pokojnik")
+
+
+@admin.register(IzvozGroba)
+class IzvozGrobaAdmin(admin.ModelAdmin):
+    """Samo pregled i preuzimanje. Izvoz nastaje akcijom na popisu grobova."""
+
+    list_display = ("grob", "status", "zatrazio", "stvoreno", "zavrseno", "velicina", "preuzimanje")
+    list_filter = ("status",)
+    list_select_related = ("grob__plocica", "zatrazio")
+    search_fields = ("grob__plocica__kod", "grob__naziv")
+    fields = ("grob", "status", "zatrazio", "stvoreno", "zavrseno", "velicina", "poruka_greske", "preuzimanje")
+    readonly_fields = fields
+
+    def has_module_permission(self, request):
+        return request.user.is_active and request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_active and request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_active and request.user.is_superuser
+
+    @admin.display(description=_("veličina"), ordering="velicina_bajtova")
+    def velicina(self, obj):
+        return filesizeformat(obj.velicina_bajtova) if obj.velicina_bajtova else "–"
+
+    @admin.display(description=_("preuzimanje"))
+    def preuzimanje(self, obj):
+        if obj.status != IzvozGroba.Status.GOTOV or not obj.datoteka:
+            return "–"
+        # Svako otvaranje stranice daje novi link koji vrijedi 24 sata.
+        return format_html(
+            '<a href="{}">{}</a> <span class="help">{}</span>',
+            potpisani_link(obj.datoteka),
+            gettext("Preuzmi ZIP"),
+            gettext("(link vrijedi 24 sata)"),
+        )
+
+    def delete_model(self, request, obj):
+        super().delete_model(request, obj)
+        if obj.datoteka:
+            default_storage.delete(obj.datoteka)
+
+    def delete_queryset(self, request, queryset):
+        datoteke = [ime for ime in queryset.values_list("datoteka", flat=True) if ime]
+        super().delete_queryset(request, queryset)
+        for ime in datoteke:
+            default_storage.delete(ime)

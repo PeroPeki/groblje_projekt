@@ -1,0 +1,115 @@
+{% comment %}
+Izvoz groba (P-36): stranica u ZIP-u koja se otvara bez interneta.
+Varijable (jezgra.izvoz.podaci_i_mediji, iste kao u podaci.json):
+  izvezeno (datetime)
+  grob: kod, naziv, vlasnik, partner, aktivirano (datetime ili None)
+  pokojnici: lista rječnika s ključevima oznaka (sidro, npr. "pokojnik-1"), ime, prezime,
+    datum_rodjenja, datum_smrti (date ili None), biografija, profilna_slika (putanja ili None),
+    srodnici (srodstvo, ime, oznaka ili None), slike i videi (datoteka, opis, sirina, visina,
+    trajanje_sekundi), poruke (ime_autora, tekst, stvoreno)
+Pravila: samo relativni linkovi (mediji/...), bez vanjskih datoteka i skripti, stil je u
+stranici. Sav tekst ide kroz zadano escapiranje, nikad |safe. Oznaka grobnog mjesta,
+hash lozinke i e-mailovi ne postoje u podacima.
+{% endcomment %}{% load i18n %}<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ grob.naziv }}</title>
+  <style>
+    body { font-family: Georgia, "Times New Roman", serif; max-width: 52rem; margin: 0 auto; padding: 1rem; line-height: 1.5; color: #222; }
+    h1, h2, h3 { line-height: 1.2; }
+    nav ul { padding-left: 1.2rem; }
+    section.pokojnik { border-top: 1px solid #ccc; margin-top: 2rem; padding-top: 1rem; }
+    img, video { max-width: 100%; height: auto; }
+    .profilna { max-width: 16rem; display: block; margin-bottom: 1rem; }
+    .galerija { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .75rem; }
+    figure { margin: 0; }
+    figcaption, .sitno { font-size: .9rem; color: #555; }
+    blockquote { margin: 0 0 1rem; padding-left: 1rem; border-left: 3px solid #ccc; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{ grob.naziv }}</h1>
+    <p class="sitno">
+      {% blocktranslate with kod=grob.kod datum=izvezeno|date:"j. E Y." %}Izvoz stranice sjećanja {{ kod }}, napravljen {{ datum }}{% endblocktranslate %}
+      {% if grob.vlasnik %}{% blocktranslate with vlasnik=grob.vlasnik %}Vlasnik: {{ vlasnik }}.{% endblocktranslate %}{% endif %}
+    </p>
+    {% if pokojnici|length > 1 %}
+      <nav>
+        <ul>
+          {% for pokojnik in pokojnici %}
+            <li><a href="#{{ pokojnik.oznaka }}">{{ pokojnik.ime }} {{ pokojnik.prezime }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+  </header>
+
+  <main>
+    {% for pokojnik in pokojnici %}
+      <section class="pokojnik" id="{{ pokojnik.oznaka }}">
+        <h2>{{ pokojnik.ime }} {{ pokojnik.prezime }}</h2>
+        {% if pokojnik.datum_rodjenja or pokojnik.datum_smrti %}
+          <p>{{ pokojnik.datum_rodjenja|date:"j. E Y."|default:"?" }} – {{ pokojnik.datum_smrti|date:"j. E Y."|default:"?" }}</p>
+        {% endif %}
+        {% if pokojnik.profilna_slika %}
+          <img class="profilna" src="{{ pokojnik.profilna_slika }}" alt="{{ pokojnik.ime }} {{ pokojnik.prezime }}">
+        {% endif %}
+
+        {% if pokojnik.biografija %}
+          <h3>{% translate "Životopis" %}</h3>
+          {{ pokojnik.biografija|linebreaks }}
+        {% endif %}
+
+        {% if pokojnik.srodnici %}
+          <h3>{% translate "Obitelj" %}</h3>
+          <ul>
+            {% for srodnik in pokojnik.srodnici %}
+              <li>{{ srodnik.srodstvo|capfirst }}:
+                {% if srodnik.oznaka %}<a href="#{{ srodnik.oznaka }}">{{ srodnik.ime }}</a>{% else %}{{ srodnik.ime }}{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        {% if pokojnik.slike %}
+          <h3>{% translate "Slike" %}</h3>
+          <div class="galerija">
+            {% for slika in pokojnik.slike %}
+              <figure>
+                <a href="{{ slika.datoteka }}"><img src="{{ slika.datoteka }}" alt="{% if slika.opis %}{{ slika.opis }}{% else %}{% blocktranslate with broj=forloop.counter %}Slika {{ broj }}{% endblocktranslate %}{% endif %}" loading="lazy"{% if slika.sirina %} width="{{ slika.sirina }}" height="{{ slika.visina }}"{% endif %}></a>
+                {% if slika.opis %}<figcaption>{{ slika.opis }}</figcaption>{% endif %}
+              </figure>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if pokojnik.videi %}
+          <h3>{% translate "Video" %}</h3>
+          {% for video in pokojnik.videi %}
+            <figure>
+              <video controls playsinline preload="metadata" src="{{ video.datoteka }}"></video>
+              {% if video.opis %}<figcaption>{{ video.opis }}</figcaption>{% endif %}
+            </figure>
+          {% endfor %}
+        {% endif %}
+
+        {% if pokojnik.poruke %}
+          <h3>{% translate "Knjiga sjećanja" %}</h3>
+          {% for poruka in pokojnik.poruke %}
+            <blockquote>
+              {{ poruka.tekst|linebreaksbr }}
+              <p class="sitno">{{ poruka.ime_autora }}, {{ poruka.stvoreno|date:"j. E Y." }}</p>
+            </blockquote>
+          {% endfor %}
+        {% endif %}
+      </section>
+    {% empty %}
+      <p>{% translate "Ovaj grob još nema pokojnika." %}</p>
+    {% endfor %}
+  </main>
+</body>
+</html>
