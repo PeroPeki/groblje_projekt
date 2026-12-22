@@ -92,7 +92,20 @@ class LokalniPrikazTest(PrivremeniMediji, TestCase):
         self.assertEqual(odgovor["Content-Range"], "bytes 4-7/14")
 
 
-class R2BezMrezeTest(TestCase):
+class BezMreze:
+    """Mixin: svaki pokušaj stvarnog HTTP zahtjeva iz boto3 ruši test."""
+
+    def setUp(self):
+        super().setUp()
+        zakrpa = mock.patch(
+            "botocore.httpsession.URLLib3Session.send",
+            side_effect=AssertionError("Test ne smije slati zahtjev prema R2."),
+        )
+        zakrpa.start()
+        self.addCleanup(zakrpa.stop)
+
+
+class R2BezMrezeTest(BezMreze, TestCase):
     """Potpisivanje se radi lokalno, pa se može provjeriti bez zahtjeva prema R2."""
 
     def test_postavke_s_r2_daju_potpisan_link_od_sat_vremena(self):
@@ -136,5 +149,6 @@ class R2BezMrezeTest(TestCase):
             )
             self.assertIsNone(pohrana.velicina_izvornika("ulaz/1/abc"))
 
-    def test_tajne_r2_nisu_u_kodu(self):
-        self.assertEqual(settings.R2_BUCKET, "")  # testovi nikad ne koriste R2 iz .env
+    def test_testovi_koriste_lokalnu_pohranu(self):
+        self.assertEqual(settings.R2_BUCKET, "")  # ni kad je R2 upisan u .env
+        self.assertEqual(settings.STORAGES["default"]["BACKEND"], "mediji.pohrana.LokalnaPohrana")

@@ -334,6 +334,11 @@ class PopisMedijaTest(UploadBaza):
         self.assertContains(odgovor, "Oštećena.")
         self.assertNotContains(odgovor, "<html")
 
+    def test_kratki_video_ne_pise_nula_minuta(self):
+        Medij.objects.create(pokojnik=self.pokojnik, vrsta="video", status="gotov", trajanje_sekundi=20)
+        odgovor = self.client.get(f"/vlasnik/MED256/pokojnik/{self.pokojnik.pk}/mediji/")
+        self.assertContains(odgovor, "0 od 300 slika, 1 od 20 minuta videa")
+
     def test_pokojnik_iz_tudjeg_groba_404(self):
         odgovor = self.client.get(f"/vlasnik/MED256/pokojnik/{self.tudji_pokojnik.pk}/mediji/")
         self.assertEqual(odgovor.status_code, 404)

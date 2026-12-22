@@ -44,3 +44,22 @@ class NedovrseniUploadTest(PrivremeniMediji, TestCase):
         Medij.objects.filter(pk__in=[stari.pk, obradjen.pk]).update(stvoreno=timezone.now() - timedelta(hours=25))
         self.assertEqual(zadaci.ocisti_nedovrsene(), 1)
         self.assertEqual(set(Medij.objects.values_list("pk", flat=True)), {novi.pk, obradjen.pk})
+
+
+class AdminZadatakaTest(TestCase):
+    def test_uspjesni_i_neuspjeli_vidljivi_u_adminu(self):
+        from korisnici.models import Korisnik
+
+        admin = Korisnik.objects.create(username="admin", email="admin@example.com", is_superuser=True, is_staff=True)
+        self.client.force_login(admin)
+        async_task("mediji.zadaci.proba", 5)
+        # Neuspjeh se u sinkronom načinu baca kao iznimka, pa se zapisuje kao što bi ga zapisao qcluster.
+        from django_q.models import Task
+
+        Task.objects.create(
+            id="neuspjeh1", name="neuspjeh", func="mediji.zadaci.ne_postoji", success=False,
+            started=timezone.now(), stopped=timezone.now(), result="ValueError",
+        )
+        self.assertContains(self.client.get("/admin/django_q/success/"), "mediji.zadaci.proba")
+        self.assertContains(self.client.get("/admin/django_q/failure/"), "mediji.zadaci.ne_postoji")
+        self.assertContains(self.client.get("/admin/django_q/schedule/"), "mediji.zadaci.ocisti_nedovrsene")

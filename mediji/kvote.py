@@ -3,6 +3,7 @@
 Sve se provjerava na poslužitelju. Brojevi su u settings.py (MEDIJI_*).
 """
 
+import math
 from dataclasses import dataclass
 
 from django.conf import settings
@@ -87,7 +88,8 @@ class Iskoristenost:
 
     @property
     def video_minuta(self):
-        return round(self.video_sekundi / 60)
+        # Zaokruženo naviše: video od 20 sekundi ne smije pisati „0 minuta”.
+        return math.ceil(self.video_sekundi / 60)
 
     @property
     def max_video_minuta(self):

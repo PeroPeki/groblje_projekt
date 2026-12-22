@@ -10,7 +10,7 @@ from jezgra.models import Pokojnik
 from mediji.models import Medij
 
 from .pomocno import PrivremeniMediji, napravi_grob
-from .test_pohrana import LAZNI_R2
+from .test_pohrana import LAZNI_R2, BezMreze
 
 S3_LAZNI = {
     "default": {
@@ -51,7 +51,7 @@ class MedijiBaza(PrivremeniMediji, TestCase):
         self.client.post("/g/MED289/", {"lozinka": "lozinka-groba"})
 
 
-class ProfilTest(MedijiBaza):
+class ProfilTest(BezMreze, MedijiBaza):
     def test_posjetitelj_vidi_samo_gotove_i_neskrivene(self):
         slika = self.medij(opis="Na moru")
         video = self.medij(vrsta="video")

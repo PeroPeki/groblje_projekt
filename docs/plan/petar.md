@@ -1299,7 +1299,7 @@ Upload slika i videa s mobitela izravno u R2, pozadinska obrada i prikaz kroz po
 - Zaboravljen `region_name="auto"` i `signature_version="s3v4"`: R2 odbija potpis.
 
 ### P-27 Pozadinski zadaci s `django-q2`
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** postoji radni proces (*worker*) koji izvodi pozadinske zadatke iz baze. Probni zadatak pokrenut iz pogleda izvrši se izvan zahtjeva, a čišćenje starih pokušaja pokreće se po rasporedu.
 
