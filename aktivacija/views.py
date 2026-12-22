@@ -123,7 +123,7 @@ def korak_grob(request, kod):
             return odgovor_blokade(request, minuta)
         zabiljezi_neuspjeh(vrsta, kod, ip)
 
-    forma = GrobForm(request.POST or None)
+    forma = GrobForm(request.POST or None, kod=kod)
     if request.method == "POST" and forma.is_valid():
         podaci = forma.cleaned_data
         try:

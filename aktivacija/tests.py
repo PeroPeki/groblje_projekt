@@ -22,8 +22,8 @@ PODACI_GROBA = {
     "oznaka_grobnog_mjesta": "Polje X, red 9, br. 99",
     "vlasnik_ime": "Stjepan Probić",
     "email": "unuka@example.com",
-    "lozinka": "obitelj-probic",
-    "lozinka2": "obitelj-probic",
+    "lozinka": "ruze-u-vrtu",
+    "lozinka2": "ruze-u-vrtu",
 }
 
 
@@ -177,8 +177,8 @@ class Korak2Test(TestCase):
     def test_lozinka_groba_je_u_bazi_samo_kao_hash(self):
         self.aktiviraj()
         grob = Grob.objects.get()
-        self.assertNotIn("obitelj-probic", grob.lozinka_hash)
-        self.assertTrue(grob.provjeri_lozinku("obitelj-probic"))
+        self.assertNotIn("ruze-u-vrtu", grob.lozinka_hash)
+        self.assertTrue(grob.provjeri_lozinku("ruze-u-vrtu"))
 
     def test_novi_korisnik_nastaje_bez_lozinke_i_bez_prijave(self):
         # S-6: nakon aktivacije nitko se ne prijavljuje automatski (vidi tests_s6.py).
@@ -242,7 +242,7 @@ class Korak2Test(TestCase):
         self.assertIn("Obitelj Probić", poruka.subject)
         self.assertIn("http://testserver/g/K7M4QX/", poruka.body)
         self.assertIn("http://testserver/vlasnik/prijava/", poruka.body)
-        self.assertNotIn("obitelj-probic", poruka.body)  # lozinka groba ne ide e-mailom
+        self.assertNotIn("ruze-u-vrtu", poruka.body)  # lozinka groba ne ide e-mailom
         self.assertNotIn(AKT_KOD, poruka.body)
 
     def test_isti_aktivacijski_kod_vise_ne_radi(self):
@@ -279,7 +279,7 @@ class Korak2Test(TestCase):
     def test_forma_ima_tocan_tekst_iz_odluke_19_i_ne_vraca_lozinku(self):
         odgovor = self.aktiviraj(lozinka2="nesto-drugo")
         self.assertContains(odgovor, "E-mail osobe koja će voditi profil")
-        self.assertNotContains(odgovor, "obitelj-probic")
+        self.assertNotContains(odgovor, "ruze-u-vrtu")
         self.assertNotContains(odgovor, "nesto-drugo")
 
     def test_uredjaj_koji_je_aktivirao_ne_mora_upisivati_lozinku(self):

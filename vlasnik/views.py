@@ -135,7 +135,7 @@ def postavke_naziv(request, grob):
 @vlasnik_groba
 @require_POST
 def postavke_lozinka(request, grob):
-    forma = LozinkaGrobaForm(request.POST)
+    forma = LozinkaGrobaForm(request.POST, naziv_groba=grob.naziv, kod=grob.plocica.kod)
     if not forma.is_valid():
         return _stranica_postavki(request, grob, forma_lozinka=forma, status=400)
     grob.postavi_lozinku(forma.cleaned_data["lozinka"])

@@ -36,5 +36,5 @@ class LozinkaGrobaForm(NovaLozinkaGrobaForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["lozinka"].label = _("Nova lozinka groba")
-        self.fields["lozinka"].help_text = _("Najmanje 6 znakova.")
+        self.fields["lozinka"].help_text = _("Najmanje 6 znakova, bez naziva groba i lozinki poput 123456.")
         self.fields["lozinka2"].label = _("Ponovite novu lozinku")

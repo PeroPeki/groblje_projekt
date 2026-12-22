@@ -114,7 +114,7 @@ bazi; ZIP ne ide u Git.
 |---|---|
 | Korak 1, pogrešan kod | upiši bilo kojih 8 znakova |
 | Previše pokušaja (blokada 60 min) | šest pogrešnih kodova zaredom |
-| Korak 2, greške | lozinka kraća od 6 znakova; različite lozinke; neispravan e-mail; prazno polje |
+| Korak 2, greške | lozinka kraća od 6 znakova; česta lozinka (`123456`, `qwertz`) ili naziv groba kao lozinka (S-8); različite lozinke; neispravan e-mail; prazno polje |
 | Korak 3, greške | datum smrti prije datuma rođenja; datum u budućnosti |
 | Korak 4 | zasad samo „Preskoči” |
 | Gotovo, prijavljen | prijavite se kao kontakt (linkom), pa aktivirajte drugu pločicu svojom adresom |
