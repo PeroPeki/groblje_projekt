@@ -89,6 +89,7 @@ def grob(request, kod):
     pokojnici = list(grob.pokojnici.all())
     if len(pokojnici) == 1:
         return redirect("pristup:profil", kod=kod, pokojnik_id=pokojnici[0].pk)
+    mediji.oznaci_profilne(pokojnici)  # pokojnik.vidljiva_profilna (Medij ili None)
     return render(request, "javno/grob.html", {"grob": grob, "kod": kod, "pokojnici": pokojnici})
 
 
