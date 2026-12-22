@@ -40,10 +40,10 @@ flowchart LR
 
   P -- "HTTPS" --> W
   P -- "PUT izvornika /<br/>GET slike i videa,<br/>potpisanim linkom" --> R2
-  W <--> DB
-  Q <--> DB
+  W --> DB
+  Q --> DB
   Q --> F
-  Q <-- "izvornik / obrađeno" --> R2
+  Q -- "izvornik / obrađeno" --> R2
   W -- "e-mailovi" --> M
 ```
 
@@ -95,12 +95,12 @@ flowchart TD
   C -- "ne (nepostojeća ili neaktivirana:<br/>isti odgovor)" --> AK["Ekran za aktivacijski kod<br/>(korak 1 čarobnjaka)"]
   C -- da --> D{"Ima pristup?<br/>javni prikaz, vlasnik ili<br/>valjan kolačić pristupa"}
   D -- ne --> Z["Zaključani ekran:<br/>samo naziv groba i partnera"]
-  Z -- "točna lozinka" --> K["Potpisani kolačić vs_g&lt;id&gt;<br/>(12 mjeseci)"]
+  Z -- "točna lozinka" --> K["Potpisani kolačić pristupa<br/>(12 mjeseci)"]
   Z -- "pogrešna lozinka" --> L{"Previše<br/>pokušaja?"}
   L -- ne --> Z
   L -- da --> X["429: Previše pokušaja"]
   Z -- "Zatraži pristup" --> ZP["Zahtjev vlasniku (e-mail)"]
-  OL["Obiteljski link /g/KOD/o/token/"] --> K
+  OL["Obiteljski link<br/>/g/KOD/o/token/"] --> K
   K --> D
   D -- da --> E{"Broj pokojnika"}
   E -- "jedan" --> PR["Profil pokojnika"]
@@ -198,19 +198,19 @@ sequenceDiagram
   participant A as Django
   participant R as R2 (ili lokalni prijem)
   participant Q as qcluster
-  B->>A: POST /vlasnik/<KOD>/mediji/priprema/<br/>{pokojnik_id, naziv, vrsta, velicina}
+  B->>A: POST /vlasnik/KOD/mediji/priprema/<br/>pokojnik_id, naziv, vrsta, velicina
   A->>A: vrsta, veličina, kvota (red groba zaključan)<br/>Medij „čeka upload”
-  A-->>B: {id, url (PUT, 15 min), poslano_url}
+  A-->>B: id, url (PUT, 15 min), poslano_url
   B->>R: PUT datoteke (Content-Type i Content-Length su dio potpisa)
   B->>A: POST poslano_url
   A->>R: head_object: veličina se mora slagati
   A->>A: Medij „u obradi”, async_task(mediji.zadaci.obradi)
-  A-->>B: {status: u_obradi}
-  Q->>R: preuzmi izvornik ulaz/<grob_id>/<uuid>
+  A-->>B: status u_obradi
+  Q->>R: preuzmi izvornik ulaz/grob_id/uuid
   Q->>Q: slika: Pillow (WebP, bez EXIF-a i GPS-a)<br/>video: ffprobe + ffmpeg (MP4, 1280 px)
-  Q->>R: spremi grobovi/<grob_id>/<uuid>.<ext>, obriši izvornik
+  Q->>R: spremi grobovi/grob_id/uuid.ext, obriši izvornik
   Q->>A: Medij „gotov” (ili „greška”)
-  B->>A: profil /g/<KOD>/<id>/ (uz provjeru pristupa)
+  B->>A: profil /g/KOD/id/ (uz provjeru pristupa)
   A-->>B: HTML s potpisanim linkovima (1 sat)
   B->>R: GET slike ili videa
 ```
