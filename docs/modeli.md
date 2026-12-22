@@ -225,7 +225,7 @@ Link je VELIKIM slovima, s korekcijom pogrešaka H, pa QR koristi alfanumerički
 |---|---|---|
 | `HTTPS://VJECNASPOMEN.HR/G/K7M4QX` | **3** | 29 × 29 modula (odluka 18 ✔) |
 | `HTTPS://VJECNASPOMEN.ONRENDER.COM/G/K7M4QX` (demo) | 4 | 33 × 33 modula |
-| `HTTP://192.168.1.85:8000/G/K7M4QX` (lokalno) | 3 | 29 × 29 modula |
+| `HTTP://192.168.1.20:8000/G/K7M4QX` (lokalno) | 3 | 29 × 29 modula |
 
 Slike imaju bijeli rub od 4 modula (`border=4`), koji je obavezan za pouzdano čitanje.
 PNG je u mjerilu 10 px po modulu (29 modula + rub = 370 × 370 px), a SVG je vektorski.
