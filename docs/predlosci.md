@@ -79,6 +79,8 @@ preusmjeravaju na kanonski oblik, pa u predlošcima uvijek koristi `{% url %}`.
 Sva se mogu izazvati lokalno naredbom `python manage.py napravi_probni_grob`
 (lozinka oba groba je `demo123`; naredba radi samo uz `DEBUG=True` i može se
 pokretati više puta).
+Stanja sa slikama, videom, porukama na čekanju i neaktiviranim pločicama daje
+`python manage.py napuni_demo` (P-40, vidi README); lozinku i kodove ispisuje sama naredba.
 
 | Stanje | Gdje se vidi |
 |---|---|

@@ -98,6 +98,28 @@ Stvara dva izmišljena groba s lozinkom `demo123` i ispisuje njihove adrese
 `DEBUG=True`, a ponovno pokretanje ne stvara duplikate. Popis stanja koja se na
 njima mogu vidjeti je u `docs/predlosci.md`.
 
+### Demo podaci
+
+```
+python manage.py napuni_demo
+```
+
+Stvara potpuno izmišljen demo: partnera „Gradsko groblje Primjerovo (demo)”, seriju
+`DEMO-01` od 10 pločica (5 aktiviranih, 5 za isprobavanje čarobnjaka), grob
+„Obitelj Kovačić” s tri pokojnika, slikama, videom, srodnicima i porukama, grob s
+jednim pokojnikom te korisnike vlasnika i partnera na `@example.com`. Sadržaj je u
+`demo/sadrzaj.json`, a slike i video napravila je skripta `demo/napravi_datoteke.py`
+(izvori i licence: `demo/IZVORI.md`). Mediji prolaze istu obradu kao upload, pa
+treba ffmpeg; `qcluster` nije potreban.
+
+Naredba na kraju ispisuje tablicu s kodovima, linkovima, lozinkom grobova i
+aktivacijskim kodovima i sprema je u `demo/demo_pristup.csv` (nije u Gitu). Lozinka
+je svaki put nova, osim ako je zadaš: `--lozinka <lozinka>`. Ponovno pokretanje briše
+samo stari demo i stvara ga iznova, s istim kodovima pločica. Uz `DEBUG=False`
+naredba odbija rad, osim sa zastavicom `--da-sigurno` (javni demo poslužitelj).
+Vlasnik i partner prijavljuju se na `/vlasnik/prijava/` svojom demo adresom; link
+se lokalno ispisuje u terminal.
+
 ### 6. Proba na mobitelu (ista Wi-Fi mreža)
 
 1. Saznaj IP adresu računala: macOS `ipconfig getifaddr en0`, Windows `ipconfig` (redak *IPv4 Address*).

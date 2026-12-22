@@ -226,3 +226,15 @@ je `ukupno × postotak_provizije / 100`, zaokruženo na cent (`ROUND_HALF_UP`).
 Dodatni pokojnik (OP-2) je pokojnik stvoren u tom mjesecu u grobu koji već ima
 pokojnika s manjim ID-em.
 
+## Demo podaci (P-40)
+
+Naredba `napuni_demo` (logika u `jezgra/demo.py`, sadržaj u `demo/sadrzaj.json`) ne
+dodaje nova polja. Demo partner se prepoznaje po `Partner.napomena` jednakoj
+`jezgra.demo.OZNAKA_DEMO`, i samo se on, s njegovim serijama, pločicama i grobovima,
+briše pri ponovnom pokretanju. Demo korisnici (`*.demo@example.com`) se ne brišu,
+nego ponovno koriste. Kodovi pločica ostaju isti (ispisani demo QR kodovi i dalje
+vrijede), a lozinka groba i aktivacijski kodovi nastaju iznova kroz `secrets` i u
+bazu idu samo kao hash. `Plocica.aktivirana_u`, `Grob.stvoreno`, `Pokojnik.stvoreno`
+i `PorukaSjecanja.stvoreno` postavljaju se u prošlost, da izvještaj i knjiga
+sjećanja izgledaju uvjerljivo. Mediji prolaze iste provjere (`mediji.kvote`) i istu
+obradu (`mediji.obrada.obradi_medij`) kao upload, ali sinkrono.

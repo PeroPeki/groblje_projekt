@@ -226,3 +226,5 @@ media/
 staticfiles/
 static/css/izlaz.css
 .django_tailwind_cli/
+# Demo pristup (P-40): kodovi, lozinke i aktivacijski kodovi iz napuni_demo
+demo/demo_pristup.csv

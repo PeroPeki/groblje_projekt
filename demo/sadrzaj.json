@@ -1,0 +1,151 @@
+{
+  "_napomena": "Sve osobe, mjesta i poruke su izmišljeni. Datoteke iz slike/ i video/ napravila je skripta demo/napravi_datoteke.py.",
+  "partner": {
+    "naziv": "Gradsko groblje Primjerovo (demo)",
+    "postotak_provizije": "25.00",
+    "kontakt_ime": "Uprava groblja (demo)",
+    "kontakt_email": "uprava.demo@example.com"
+  },
+  "serija": {
+    "oznaka": "DEMO-01",
+    "broj_komada": 10,
+    "maloprodajna_cijena": "119.00"
+  },
+  "korisnik_partnera": "partner.demo@example.com",
+  "vlasnik": "vlasnik.demo@example.com",
+  "vlasnik_ostalih_grobova": "obitelji.demo@example.com",
+  "neaktiviranih_plocica": 5,
+  "grobovi": [
+    {
+      "naziv": "Obitelj Kovačić",
+      "oznaka_grobnog_mjesta": "Polje A, red 3, br. 7",
+      "vlasnik_ime": "Tomislav Kovačić",
+      "aktivacija_prije_mjeseci": 2,
+      "aktivacija_dan": 8,
+      "obiteljski_link": true,
+      "pokojnici": [
+        {
+          "kljuc": "ana",
+          "ime": "Ana",
+          "prezime": "Kovačić",
+          "datum_rodjenja": "1941-04-17",
+          "datum_smrti": "2021-10-02",
+          "biografija": "Ana je rođena u kući s vrtom na rubu malog primorskog mjesta, kao najmlađa od četvero djece.\n\nČetrdeset godina predavala je glazbu u osnovnoj školi. Bivši učenici i danas pamte njezin zbor i pjesme koje su učili prije svakog Božića.\n\nNajviše je voljela svoj vrt. U proljeće ga je dijelila sa susjedima, a ljeti s unucima, koji su kod nje provodili sve praznike.",
+          "slike": [
+            {"datoteka": "slike/cvijet.jpg", "opis": "Ružin cvijet iz Anina vrta"},
+            {"datoteka": "slike/livada.jpg", "opis": "Livada iznad kuće u proljeće"},
+            {"datoteka": "slike/more_i_sunce.jpg", "opis": "Zalazak sunca nad morem"}
+          ],
+          "videi": [
+            {"datoteka": "video/proljece.mp4", "opis": "Boje proljeća"}
+          ],
+          "srodnici": [
+            {"vrsta": "suprug", "pokojnik": "josip"},
+            {"vrsta": "sin", "ime_i_prezime": "Tomislav Kovačić", "pristanak": true},
+            {"vrsta": "kci", "ime_i_prezime": "Ivana Kovačić", "pristanak": false}
+          ],
+          "poruke": [
+            {"autor": "Marina, bivša učenica", "tekst": "Hvala Vam na svim pjesmama koje ste nas naučili. I danas ih pjevam svojoj djeci.", "status": "odobrena", "prije_dana": 40},
+            {"autor": "Obitelj Jurić, susjedi", "tekst": "Nedostaju nam Vaši savjeti iz vrta i kava na terasi.", "status": "odobrena", "prije_dana": 25},
+            {"autor": "Lucija", "tekst": "Draga bako, svaki put kad vidim ruže, mislim na tebe.", "status": "odobrena", "prije_dana": 12},
+            {"autor": "Davor", "tekst": "Nisam stigao na sprovod, ali često mislim na Vas. Počivajte u miru.", "status": "na_cekanju", "prije_dana": 2}
+          ]
+        },
+        {
+          "kljuc": "josip",
+          "ime": "Josip",
+          "prezime": "Kovačić",
+          "datum_rodjenja": "1938-09-03",
+          "datum_smrti": "2016-02-14",
+          "biografija": "Josip je cijeli radni vijek proveo u brodogradilištu, prvo kao šegrt, a zatim kao majstor brodski stolar.\n\nU slobodno vrijeme popravljao je drvene barke po cijelom mjestu i nikad nije htio uzeti novac za to.\n\nS Anom je bio u braku pedeset godina.",
+          "slike": [
+            {"datoteka": "slike/planine.jpg", "opis": "Pogled s planinarske staze koju je volio"},
+            {"datoteka": "slike/mozaik.jpg", "opis": ""}
+          ],
+          "videi": [],
+          "srodnici": [
+            {"vrsta": "supruga", "pokojnik": "ana"},
+            {"vrsta": "majka", "pokojnik": "katarina"},
+            {"vrsta": "sin", "ime_i_prezime": "Tomislav Kovačić", "pristanak": true}
+          ],
+          "poruke": [
+            {"autor": "Kolege iz brodogradilišta", "tekst": "Majstore, još uvijek koristimo alat koji si nam ostavio.", "status": "odobrena", "prije_dana": 35},
+            {"autor": "Nikola", "tekst": "Moja barka i dalje plovi zahvaljujući Vama.", "status": "odobrena", "prije_dana": 20},
+            {"autor": "Neznanac", "tekst": "Lijepa stranica.", "status": "na_cekanju", "prije_dana": 1}
+          ]
+        },
+        {
+          "kljuc": "katarina",
+          "ime": "Katarina",
+          "prezime": "Kovačić",
+          "datum_rodjenja": "1912-01-25",
+          "datum_smrti": "1990-07-30",
+          "biografija": "Katarina je odgojila troje djece i desetljećima vodila malu pekaru u središtu mjesta.",
+          "slike": [],
+          "videi": [],
+          "srodnici": [
+            {"vrsta": "sin", "pokojnik": "josip"},
+            {"vrsta": "unuk", "ime_i_prezime": "Tomislav Kovačić", "pristanak": true}
+          ],
+          "poruke": []
+        }
+      ]
+    },
+    {
+      "naziv": "Obitelj Marinović",
+      "oznaka_grobnog_mjesta": "Polje B, red 1, br. 15",
+      "vlasnik_ime": "Mirjana Marinović",
+      "aktivacija_prije_mjeseci": 2,
+      "aktivacija_dan": 20,
+      "pokojnici": [
+        {
+          "kljuc": "luka",
+          "ime": "Luka",
+          "prezime": "Marinović",
+          "datum_rodjenja": "1950-06-11",
+          "datum_smrti": "2023-03-08",
+          "biografija": "Luka je bio ribar i pripovjedač. Njegove priče o olujama i velikim ulovima znalo je cijelo mjesto.",
+          "slike": [
+            {"datoteka": "slike/masline.jpg", "opis": "Stara maslina kraj kuće"}
+          ],
+          "videi": [],
+          "srodnici": [],
+          "poruke": []
+        }
+      ]
+    },
+    {
+      "naziv": "Obitelj Babić",
+      "oznaka_grobnog_mjesta": "Polje C, red 2, br. 4",
+      "vlasnik_ime": "Zoran Babić",
+      "vlasnik_ostalih": true,
+      "aktivacija_prije_mjeseci": 1,
+      "aktivacija_dan": 5,
+      "pokojnici": [
+        {"kljuc": "babic", "ime": "Milan", "prezime": "Babić", "datum_rodjenja": "1944-02-02", "datum_smrti": "2024-12-30", "biografija": "", "slike": [], "videi": [], "srodnici": [], "poruke": []}
+      ]
+    },
+    {
+      "naziv": "Obitelj Jurić",
+      "oznaka_grobnog_mjesta": "Polje C, red 5, br. 9",
+      "vlasnik_ime": "Sanja Jurić",
+      "vlasnik_ostalih": true,
+      "aktivacija_prije_mjeseci": 1,
+      "aktivacija_dan": 14,
+      "pokojnici": [
+        {"kljuc": "juric", "ime": "Ljubica", "prezime": "Jurić", "datum_rodjenja": "1936-08-19", "datum_smrti": "2025-01-11", "biografija": "", "slike": [], "videi": [], "srodnici": [], "poruke": []}
+      ]
+    },
+    {
+      "naziv": "Obitelj Novosel",
+      "oznaka_grobnog_mjesta": "Polje D, red 1, br. 2",
+      "vlasnik_ime": "Damir Novosel",
+      "vlasnik_ostalih": true,
+      "aktivacija_prije_mjeseci": 1,
+      "aktivacija_dan": 22,
+      "pokojnici": [
+        {"kljuc": "novosel", "ime": "Stjepan", "prezime": "Novosel", "datum_rodjenja": "1948-11-23", "datum_smrti": "2025-02-02", "biografija": "", "slike": [], "videi": [], "srodnici": [], "poruke": []}
+      ]
+    }
+  ]
+}
