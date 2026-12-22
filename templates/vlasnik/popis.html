@@ -2,6 +2,7 @@
 {% load i18n %}
 {# Varijable: grobovi (lista Grob; svaki ima i poruka_na_cekanju (int) i zahtjeva_na_cekanju (int)), user #}
 {# Odjava je POST forma s csrf_token, nikad običan link. #}
+{# Uputa za početni zaslon (P-39) je u _uputa_pocetni_zaslon.html. #}
 
 {% block naslov %}{% translate "Moji grobovi" %}{% endblock %}
 
@@ -10,6 +11,7 @@
   <h1 class="text-2xl font-semibold">{% translate "Moji grobovi" %}</h1>
   <p>{{ user.email }}</p>
   {% include "vlasnik/_poruke.html" %}
+  {% include "vlasnik/_uputa_pocetni_zaslon.html" %}
 
   {% if grobovi %}
     <ul class="space-y-3">

@@ -225,4 +225,7 @@ __marimo__/
 media/
 staticfiles/
 static/css/izlaz.css
-.django_tailwind_cli/docker.env
+.django_tailwind_cli/
+docker.env
+# Demo pristup (P-40): kodovi, lozinke i aktivacijski kodovi iz napuni_demo
+demo/demo_pristup.csv

@@ -1784,7 +1784,7 @@ PWA, demo podaci, objava na Render, provjera mjerila uspjeha, README i studija s
 > 🔁 **Predaja:** prijatelj predaje Petru ikone u `static/img/ikone/` (180, 192, 512 px i *maskable* 512 px) i boje teme (D-30). Time ovaj korak može krenuti.
 
 ### P-40 Demo podaci kroz upravljačku naredbu
-- [ ] Gotovo
+- [x] Gotovo
 
 **Cilj:** naredba `python manage.py napuni_demo` na praznoj bazi stvara izmišljenog partnera, seriju demo pločica (neke aktivirane, neke ne), demo grob s više pokojnika, srodnicima, slikama, videom i odobrenim porukama te ispisuje kodove, lozinke i aktivacijske kodove za demonstraciju.
 

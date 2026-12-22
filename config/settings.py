@@ -190,6 +190,8 @@ if "test" in sys.argv[1:2]:
     STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
     # WhiteNoise tada datoteke traži u static/, kao u razvoju, a ne u (praznom) STATIC_ROOT.
     WHITENOISE_AUTOREFRESH = True
+# Manifest za početni zaslon (P-39): WhiteNoise ga inače šalje kao application/octet-stream.
+WHITENOISE_MIMETYPES = {".webmanifest": "application/manifest+json"}
 
 
 # Ograničenja medija (odluke 12 i 18). Mijenjaju se samo ovdje.

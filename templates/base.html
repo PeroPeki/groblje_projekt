@@ -7,6 +7,16 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="same-origin">
   <title>{% block naslov %}Vječna spomen{% endblock %}</title>
+  {# Početni zaslon (P-39). Manifest samo u vlasničkom dijelu: start_url je /vlasnik/, a posjetitelj #}
+  {# koji javnu stranicu groba doda na početni zaslon treba se vraćati na nju, ne na prijavu vlasnika. #}
+  <meta name="theme-color" content="#ffffff">
+  <link rel="apple-touch-icon" href="{% static 'img/ikone/ikona-180.png' %}">
+  {% if request.resolver_match.namespace == "vlasnik" %}
+  <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Vječna spomen">
+  {% endif %}
   {% tailwind_css %}
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
 </head>
