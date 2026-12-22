@@ -108,6 +108,10 @@ Ista evidencija broji i poslane linkove za prijavu (vrsta `prijava`, najviše 3 
 e-mail u 15 minuta). Kao cilj se sprema otisak adrese s ključem (HMAC), a ne sama adresa. S jedne IP adrese
 prolazi najviše 10 zahtjeva u 15 minuta.
 
+Vrsta `admin` broji pogrešne prijave u `/admin/login/` (sigurnosni pregled, S-2): cilj je
+otisak korisničkog imena s ključem, a granice su 5 s iste IP adrese za isto ime u 15 minuta,
+10 s iste adrese za bilo koja imena u 15 minuta i 20 za isto ime u sat vremena.
+
 Vrsta `zahtjev` broji poslane zahtjeve za pristup (P-24): najviše 3 s iste IP adrese
 za isti grob i 20 po grobu u 24 sata (pomični prozor, ne kalendarski dan). Cilj je ID
 groba. Zahtjevi koje odbije polje-mamac (honeypot) ne spremaju se i ne broje.

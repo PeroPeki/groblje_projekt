@@ -1651,7 +1651,9 @@ Udoban admin, izvoz groba, mjesečni izvještaj i pregled za partnera.
 **Procjena:** 3–4 sata.
 
 ### P-36 Izvoz sadržaja groba u ZIP
-- [ ] Gotovo
+- [x] Gotovo
+
+> Provjereno 22. 12. 2026.: `napuni_demo`, zatim `izvezi_grob` za „Obitelj Kovačić”. Raspakirani `index.html` otvoren je u Google Chromeu bez mreže (headless, `--proxy-server` na zatvoreni port i `--host-resolver-rules="MAP * ~NOTFOUND"`, uz `--log-net-log`). Stranica nije poslala nijedan mrežni zahtjev osim onih koje Chrome šalje i na praznoj stranici (`about:blank`), a na snimci zaslona vide se sva tri pokojnika, pet slika, video (učitano trajanje 0:06) i pet poruka. `index.html` ne sadrži nijedan `http`, a ZIP ni oznaku grobnog mjesta, ni hash, ni e-mail. Potpis i rok linka pokrivaju testovi u `jezgra/tests_izvoz.py`; preuzimanje sa stvarnog R2 još nije isprobano.
 
 **Cilj:** upravljačka naredba `python manage.py izvezi_grob <kod>` i admin akcija stvaraju ZIP sa svim podacima i obrađenim medijima groba te jednostavnom `index.html` stranicom koja se otvara bez interneta.
 
