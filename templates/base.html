@@ -18,6 +18,8 @@
   <meta name="apple-mobile-web-app-title" content="Vječna spomen">
   {% endif %}
   {% tailwind_css %}
+  {# CSP (S-10): HTMX bez eval-a (hx-on, js: u hx-vals) i bez umetnutih stilova za indikatore. #}
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
 </head>
 {# hx-headers: svaki HTMX zahtjev šalje CSRF token, pa POST zahtjevi prolaze Djangovu zaštitu #}

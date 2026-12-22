@@ -137,11 +137,14 @@ flowchart TD
   K1 -- "pogrešan, tuđi, već aktivirana<br/>ili nepostojeća: ista poruka" --> K1
   K1 -- "točan" --> K2["2. Naziv groba, oznaka grobnog mjesta,<br/>ime vlasnika, e-mail osobe koja vodi profil,<br/>lozinka groba"]
   K2 --> T["Transakcija: zaključaj pločicu,<br/>stvori grob, kopiraj partnera sa serije,<br/>pločica = aktivirana"]
-  T --> R{"Račun s tim<br/>e-mailom postoji?"}
-  R -- ne --> N["Novi račun bez lozinke,<br/>odmah prijavljen + e-mail dobrodošlice"]
-  R -- da --> P["Grob se dodaje računu, ali osoba<br/>se NE prijavljuje; e-mail vlasniku računa"]
-  N --> K3["3. Prvi pokojnik"]
-  P --> K3
+  T --> R{"Račun s tim<br/>e-mailom?"}
+  R -- "ne postoji" --> N["Novi račun bez lozinke"]
+  R -- "postoji" --> P["Grob se dodaje računu"]
+  R -- "administrator, osoblje,<br/>isključen račun" --> C["Kontakt na čekanju<br/>+ napomena za administratora"]
+  N --> D["Nitko se ne prijavljuje;<br/>dobrodošlica na upisanu adresu"]
+  P --> D
+  C --> D
+  D --> K3["3. Prvi pokojnik"]
   K3 --> K4["4. Slike (upload kao u vlasničkom dijelu)"]
   K4 --> G["Gotovo"]
 ```
@@ -151,9 +154,19 @@ flowchart TD
   jednako dugo kao za postojeću. Pogrešni pokušaji su ograničeni po IP adresi i po pločici.
 - Grob nastaje u jednoj transakciji uz `select_for_update` nad pločicom
   (`aktivacija/servis.py`), pa dva istovremena zahtjeva stvaraju samo jedan grob.
-- Upisom tuđe e-mail adrese ne može se ući u tuđi račun: postojeći račun se ne prijavljuje,
-  a njegove stare prijave se odjavljuju. Adresa administratora ili isključenog računa
-  ne može biti kontakt za prijavu.
+- Korak 2 ne otkriva postoji li račun (sigurnosni pregled, S-6): poruka, ishod i završni
+  ekran isti su za novu adresu, postojeći račun i adresu administratora, osoblja ili
+  isključenog računa. Nakon aktivacije **nitko se ne prijavljuje automatski**; čarobnjak se
+  nastavlja preko oznake u sesiji, a za uređivanje se osoba prijavljuje linkom iz e-maila
+  (gumb „Pošalji mi link za prijavu” na završnom ekranu). Zato upisom tuđe adrese nitko ne
+  ulazi u tuđi račun, a ni ne odjavljuje njegove prijave.
+- Adresa administratora ili isključenog računa ne postaje kontakt: grob dobiva isključeni
+  račun `kontakt-na-cekanju@vjecnaspomen.invalid` i bilješku u `napomena`, a u zapis ide
+  upozorenje s ID-em groba. Pravi kontakt postavlja administrator (odluka 19).
+- Svako slanje koraka 2 broji ograničenje `aktivacija_korak2` (10 s iste IP adrese i 20 za
+  istu pločicu u sat).
+- Lozinka groba (aktivacija i postavke): uz najmanje 6 znakova odbijaju se česte i očite
+  lozinke te naziv groba, riječi iz naziva i kod pločice (S-8, `jezgra/lozinke.py`).
 
 ### Prijava vlasnika linkom na e-mail
 
@@ -164,10 +177,12 @@ sequenceDiagram
   participant E as E-mail
   V->>A: POST /vlasnik/prijava/ (e-mail)
   A->>A: ograničenje (po adresi i po IP-u)
+  A->>A: zadatak u red: ID korisnika (ili ništa) i adresa potvrde
+  A-->>V: uvijek isti odgovor: „Ako je adresa upisana…”
+  Note over A,E: pozadinski zadatak (qcluster)
   alt račun postoji i nije administrator
     A->>E: link /vlasnik/potvrda/?sesame=… (15 min, jednokratan)
   end
-  A-->>V: uvijek isti odgovor: „Ako je adresa upisana…”
   V->>A: GET linka iz e-maila
   A-->>V: gumb „Prijavi me” (GET nikoga ne prijavljuje)
   V->>A: POST gumba
@@ -176,6 +191,12 @@ sequenceDiagram
 
 - `django-sesame` (`vlasnik/prijava.py`). Programi za e-poštu znaju sami otvoriti link,
   pa prijava ide tek klikom na gumb (POST).
+- E-mail šalje pozadinski zadatak `vlasnik.zadaci.posalji_link_za_prijavu` (S-5): SMTP traje
+  i do 20 s, pa bi se po trajanju odgovora vidjelo ima li adresa račun. Zadatak se stavlja u
+  red i za nepostojeću adresu (bez korisnika), pa zahtjev u oba slučaja radi iste upite.
+  Zadatak dobiva samo ID korisnika i adresu potvrde, a token stvara sam, pa ga nema u
+  tablicama reda; uspješan zadatak se ne sprema (`save=False`). Lokalno link stiže samo
+  uz pokrenut `qcluster`.
 - Administratori (`is_staff`) link ne dobivaju; oni se prijavljuju lozinkom u `/admin/`.
 - Korisnik povezan s partnerom nakon prijave ide na `/partner/` (`partneri.views.adresa_nakon_prijave`).
 
@@ -333,6 +354,10 @@ Detaljan dijagram i pravila su u [`modeli.md`](modeli.md). Ukratko:
 | Oznaka grobnog mjesta nikad posjetiteljima; partner ne vidi profile, imena pokojnika ni e-mailove | `pristup/views.py`, `partneri/views.py`, `partneri/izvjestaji.py` | `partneri/tests_pregled.py` |
 | Novac kao `Decimal`; mjesec u zoni `Europe/Zagreb` | `partneri/izvjestaji.py` | `partneri/tests_izvjestaj.py` |
 | Bez indeksiranja (`X-Robots-Tag`, `robots.txt`, `<meta name="robots">`); `X-Frame-Options: DENY`; `Referrer-Policy: same-origin` | `jezgra/middleware.py`, `jezgra/views.py`, `config/settings.py`, `templates/base.html` | `jezgra/tests.py` |
+| Content-Security-Policy: samo vlastite datoteke (i R2 za medije), bez umetnutih skripti i stilova, bez `eval` | `config/csp.py`, `SECURE_CSP` u `config/settings.py`, `templates/base.html` (`htmx-config`), `config/urls.py` (stranica 500) | `config/tests_csp.py` |
+| Link za prijavu iz pozadinskog zadatka; token nije u redu zadataka | `vlasnik/prijava.py`, `vlasnik/zadaci.py` | `vlasnik/tests_s5.py` |
+| Korak 2 aktivacije ne otkriva postoji li račun; ograničenje slanja | `aktivacija/servis.py`, `aktivacija/views.py` | `aktivacija/tests_s6.py` |
+| Lozinka groba nije česta ni očita, ni naziv groba ni kod pločice | `jezgra/lozinke.py`, `jezgra/forms.py` | `jezgra/tests_lozinka.py` |
 | HTTPS, HSTS i sigurni kolačići uz `DEBUG=False`; IP iz `X-Forwarded-For` samo iza proxyja | `config/settings.py` | `config/tests_produkcija.py` |
 | Logovi bez tokena, upita, IP adrese i kolačića | `config/dnevnik.py`, `gunicorn.conf.py` | `config/tests_produkcija.py` |
 | Lozinke i aktivacijski kodovi se ne ispisuju u izvještajima o greškama | `sensitive_post_parameters` u pogledima | – |
@@ -355,6 +380,7 @@ najdulji zadatak 30 minuta, najviše dva pokušaja. U testovima se zadatak izvr�
 |---|---|---|
 | `mediji.zadaci.obradi` | potvrda uploada; admin akcija „Ponovno obradi” | obrada slike ili videa |
 | `jezgra.zadaci.izvezi` | admin akcija „Izvezi u ZIP” | izrada ZIP-a groba |
+| `vlasnik.zadaci.posalji_link_za_prijavu` | zahtjev na `/vlasnik/prijava/` (i za nepostojeću adresu, bez korisnika) | stvara token i šalje link za prijavu (S-5); uspješan se ne sprema |
 | `mediji.zadaci.ocisti_pokusaje` | dnevni raspored | briše stare zapise `NeuspjeliPokusaj` (naredba `ocisti_pokusaje`) |
 | `mediji.zadaci.ocisti_nedovrsene` | dnevni raspored | briše medije koji čekaju upload dulje od 24 sata, s datotekama |
 | `jezgra.zadaci.obrisi_stare_izvoze` | dnevni raspored | briše izvoze starije od 7 dana i datoteke bez zapisa |
@@ -449,6 +475,16 @@ izvornik iz `ulaz/`.
   HTTPS, sigurni kolačići i HSTS (3600 s). `IZA_PROXYJA=True` uključuje
   `SECURE_PROXY_SSL_HEADER` i čitanje IP adrese iz `X-Forwarded-For` (uz
   `PROXY_BROJ_POSREDNIKA`).
+- **Content-Security-Policy** (S-10): Djangov ugrađeni CSP (`ContentSecurityPolicyMiddleware`,
+  `SECURE_CSP` iz `config/csp.py`). `default-src`, `script-src` i `style-src` su `'self'`, bez
+  `'unsafe-inline'` i `'unsafe-eval'`; `img-src`, `media-src` i `connect-src` uz `'self'`
+  dopuštaju R2 endpoint i njegove poddomene kad je `R2_BUCKET` postavljen (prikaz potpisanim
+  linkovima i PUT upload); `object-src`, `base-uri` i `frame-ancestors` su `'none'`, a
+  `form-action` `'self'`. Predlošci nemaju umetnutih skripti, `onclick=` ni atributa `style`
+  (test u `config/tests_csp.py`), HTMX radi bez `eval`-a i bez umetnutih stilova indikatora
+  (`<meta name="htmx-config">`). Jedina iznimka je stranica 500: ne učitava CSS, pa smije
+  imati umetnute stilove (skripte i dalje ne). Djangove stranice za greške uz `DEBUG=True`
+  CSP namjerno nemaju.
 - **E-mail** ide kroz Djangovu postavku `MAILERS` (SMTP ako je `EMAIL_HOST` upisan, inače
   ispis u terminal). Greška pri slanju bilježi se u log i ne ruši zahtjev.
 - **Svjesni kompromis:** za demo `qcluster` radi u istom kontejneru kao web. Za pilot ide u

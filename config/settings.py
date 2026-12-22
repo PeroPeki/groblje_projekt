@@ -49,6 +49,8 @@ MIDDLEWARE = [
     # Prvi na popisu, da zaglavlje dobiju i odgovori koje stvore ostali međuslojevi
     # (preusmjeravanja, greške).
     "jezgra.middleware.NoIndexMiddleware",
+    # CSP (S-10) odmah iza, da zaglavlje dobiju i odgovori ostalih međuslojeva.
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # Statičke datoteke u produkciji (P-41): odmah ispod SecurityMiddleware, kako traži WhiteNoise.
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -151,6 +153,10 @@ if "test" in sys.argv[1:2]:
 R2_ENDPOINT = env("R2_ENDPOINT", default="")
 R2_ACCESS_KEY_ID = env("R2_ACCESS_KEY_ID", default="")
 R2_SECRET_ACCESS_KEY = env("R2_SECRET_ACCESS_KEY", default="")
+# Content-Security-Policy (sigurnosni pregled, S-10): samo naše datoteke i R2 za medije.
+from config.csp import politika as _csp_politika  # noqa: E402
+
+SECURE_CSP = _csp_politika(R2_ENDPOINT if R2_BUCKET else "")
 MEDIJI_LINK_SEKUNDI = 3600  # potpisani link za prikaz
 MEDIJI_UPLOAD_LINK_SEKUNDI = 15 * 60  # potpisani link za slanje (PUT)
 
@@ -255,6 +261,8 @@ OGRANICENJA_POKUSAJA = {
     # Gumbi na /demo/ (demo_ulaz): broji se svaki ulaz. S jedne IP adrese 10 u 15 minuta
     # (za oba demo računa zajedno), a u jedan demo račun najviše 300 ulaza na sat.
     "demo_ulaz": {"po_ip": (10, 15), "po_cilju": (300, 60), "po_ip_ukupno": (10, 15)},
+    # Korak 2 aktivacije (S-6): broji se svako slanje, 10 s iste IP adrese i 20 za istu pločicu u sat.
+    "aktivacija_korak2": {"po_ip": (10, 60), "po_cilju": (20, 60)},
 }
 
 # Na hostingu je aplikacija iza posrednika (proxyja), pa se IP adresa posjetitelja

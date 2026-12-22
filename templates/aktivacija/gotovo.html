@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% load i18n %}
-{# Varijable: kod (str), grob (Grob), email (str, kontakt za prijavu), prijavljen (bool) #}
+{# Varijable: kod (str), grob (Grob), email (str, adresa upisana u koraku 2), prijavljen (bool) #}
+{# prijavljen je True samo kad je osoba već bila prijavljena kao kontakt za prijavu tog groba. #}
+{# Inače forma šalje link za prijavu na upisanu adresu (POST na vlasnik:prijava, polje email). #}
 
 {% block naslov %}{% translate "Pločica je aktivirana" %}{% endblock %}
 
@@ -17,6 +19,15 @@
     <a class="block w-full rounded-lg border px-5 py-3 text-center text-lg" href="{% url 'vlasnik:popis' %}">
       {% translate "Uredi sadržaj" %}
     </a>
+  {% else %}
+    <p>{% translate "Za kasnije uređivanje zatražite link za prijavu. Stići će na istu adresu." %}</p>
+    <form method="post" action="{% url 'vlasnik:prijava' %}">
+      {% csrf_token %}
+      <input type="hidden" name="email" value="{{ email }}">
+      <button class="w-full rounded-lg border px-5 py-3 text-lg" type="submit">
+        {% translate "Pošalji mi link za prijavu" %}
+      </button>
+    </form>
   {% endif %}
 </div>
 {% endblock %}

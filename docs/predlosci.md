@@ -16,7 +16,7 @@ Svaki korak koji dodaje predložak dopunjuje ovu tablicu.
 | `aktivacija/korak_grob.html` | `aktivacija.views.korak_grob` | `/aktivacija/<KOD>/grob/` | `kod`, `forma` (GrobForm), `korak` (2), `ukupno_koraka` | Polja (`name`): `naziv`, `oznaka_grobnog_mjesta`, `vlasnik_ime`, `email`, `lozinka`, `lozinka2`. Svako polje ima `label`, `help_text` i `errors`. Oznaka polja `email` mora ostati točno „E-mail osobe koja će voditi profil” (odluka 19). Forma: POST na istu adresu, `{% csrf_token %}`. Lozinke se nakon greške ne vraćaju u polja. |
 | `aktivacija/korak_pokojnik.html` | `aktivacija.views.korak_pokojnik` | `/aktivacija/<KOD>/pokojnik/` | `kod`, `grob`, `forma` (PokojnikForm), `korak` (3), `ukupno_koraka` | Polja: `ime`, `prezime`, `datum_rodjenja`, `datum_smrti` (oba `type="date"`, neobavezna), `biografija` (neobavezna). Greške: datum u budućnosti, smrt prije rođenja. |
 | `aktivacija/korak_slike.html` | `aktivacija.views.korak_slike` | `/aktivacija/<KOD>/slike/` | `kod`, `grob`, `pokojnik` (ili `None`), `korak` (4), `ukupno_koraka` | Kad `pokojnik` postoji, uključuje `mediji/_upload.html` s `priprema_url` = `{% url 'mediji:carobnjak_priprema' kod=kod %}` (ista dozvola kao ovaj korak, pa radi i bez prijave). Link „Gotovo, dalje” na `{% url 'aktivacija:gotovo' kod=kod %}`. |
-| `aktivacija/gotovo.html` | `aktivacija.views.gotovo` | `/aktivacija/<KOD>/gotovo/` | `kod`, `grob`, `email` (str), `prijavljen` (bool) | Završni ekran. Link „Uredi sadržaj” prikazuje se samo kad je `prijavljen` (osoba s već postojećim računom nije prijavljena, nego dobiva e-mail). |
+| `aktivacija/gotovo.html` | `aktivacija.views.gotovo` | `/aktivacija/<KOD>/gotovo/` | `kod`, `grob`, `email` (str, adresa upisana u koraku 2), `prijavljen` (bool) | Završni ekran. Nakon aktivacije nitko se ne prijavljuje automatski (sigurnosni pregled, S-6), pa je ekran isti za novu adresu, postojeći račun i nedopuštenu adresu. Link „Uredi sadržaj” samo kad je `prijavljen` (osoba je već bila prijavljena kao kontakt tog groba); inače POST forma na `{% url 'vlasnik:prijava' %}` sa skrivenim poljem `email` i gumbom „Pošalji mi link za prijavu”. |
 | `aktivacija/_forma_polja.html` | uključuju ga `korak_grob.html` i `korak_pokojnik.html` | – | `forma` | Privremeni ispis svih polja forme (oznaka, polje, pomoćni tekst, greške). Smije se zamijeniti komponentom `_polje.html`, uz iste `name` atribute. |
 | `emailovi/aktivacija.txt` | `aktivacija.views.posalji_dobrodoslicu` | e-mail | `naziv_groba`, `link_groba`, `link_prijave` | Obični tekst. Ne sadrži lozinku groba ni aktivacijski kod. |
 | `javno/zakljucano.html` | `pristup.views.zakljucani_ekran` (poziva se iz `grob`, `profil` i `obiteljski_link`) | `/g/<KOD>/`, `/g/<KOD>/<pokojnik_id>/` i `/g/<KOD>/o/<token>/`, dok posjetitelj nema pristup | `naziv_groba` (str), `naziv_partnera` (str), `kod` (str), `forma` (polje `lozinka`), `url_zahtjeva` (str ili `None`), `poruka` (str ili `None`) | Forma: `method="post"` na istu adresu, `{% csrf_token %}`, `name="lozinka"`. **Smije prikazati samo naziv groba i naziv partnera**: bez imena pokojnika, datuma i slika (zato pogled ne šalje objekt `grob`). Stanja: prvi dolazak; pogrešna lozinka (`forma.lozinka.errors`); poništen ili nepoznat obiteljski link (`poruka`: „Ovaj link više ne vrijedi. Upišite lozinku ili zatražite pristup.”); link „Nemate lozinku? Zatražite pristup” vodi na `url_zahtjeva` (od P-24 uvijek postoji, `/g/<KOD>/zahtjev/`). Nakon previše pogrešnih pokušaja umjesto ovog predloška prikazuje se `greske/zakljucano.html`. |
@@ -116,11 +116,12 @@ bazi; ZIP ne ide u Git.
 |---|---|
 | Korak 1, pogrešan kod | upiši bilo kojih 8 znakova |
 | Previše pokušaja (blokada 60 min) | šest pogrešnih kodova zaredom |
-| Korak 2, greške | lozinka kraća od 6 znakova; različite lozinke; neispravan e-mail; prazno polje |
+| Korak 2, greške | lozinka kraća od 6 znakova; česta lozinka (`123456`, `qwertz`) ili naziv groba kao lozinka (S-8); različite lozinke; neispravan e-mail; prazno polje |
 | Korak 3, greške | datum smrti prije datuma rođenja; datum u budućnosti |
 | Korak 4 | zasad samo „Preskoči” |
-| Gotovo, prijavljen | aktivacija s novom e-mail adresom |
-| Gotovo, bez prijave | aktivacija s adresom koja već ima račun (npr. `proba@example.com` nakon `napravi_probni_grob`) |
+| Gotovo, prijavljen | prijavite se kao kontakt (linkom), pa aktivirajte drugu pločicu svojom adresom |
+| Gotovo, bez prijave | svaka druga aktivacija (nova adresa, postojeći račun, adresa administratora) |
+| Korak 2, previše slanja (blokada 60 min) | jedanaest slanja koraka 2 s istog uređaja u sat vremena |
 
 ## Mediji (P-28 do P-31)
 

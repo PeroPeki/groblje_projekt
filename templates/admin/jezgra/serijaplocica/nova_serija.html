@@ -1,5 +1,8 @@
 {% extends "admin/base_site.html" %}
-{% load i18n admin_urls %}
+{% load i18n admin_urls static %}
+
+{# Bez atributa style: CSP dopušta samo stilove iz naših datoteka (S-10). #}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin.css' %}">{% endblock %}
 
 {% block breadcrumbs %}
 <div class="breadcrumbs">
@@ -11,7 +14,7 @@
 {% endblock %}
 
 {% block content %}
-<p class="errornote" style="background:#fff3cd;color:#664d03;border-color:#ffe69c">
+<p class="errornote upozorenje">
   {% blocktranslate %}<strong>Pažnja:</strong> nakon spremanja preuzima se ZIP s QR slikama i datotekom <code>kodovi.csv</code>.
   Aktivacijski kodovi u čitljivom obliku postoje <strong>samo u toj datoteci</strong>: u bazi se čuva samo njihov hash
   i kasnije ih nije moguće ponovno preuzeti. Spremi ZIP na sigurno mjesto i ne šalji ga e-mailom.{% endblocktranslate %}

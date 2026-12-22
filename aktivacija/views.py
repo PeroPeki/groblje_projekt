@@ -30,10 +30,8 @@ from pristup.ogranicenja import (
     zabiljezi_neuspjeh,
 )
 
-from vlasnik.prijava import prijavi
-
 from .forms import AktivacijskiKodForm, GrobForm, PokojnikForm
-from .servis import NedopustenaAdresa, VecAktivirana, aktiviraj_plocicu
+from .servis import VecAktivirana, aktiviraj_plocicu
 
 log = logging.getLogger(__name__)
 
@@ -115,38 +113,41 @@ def korak_grob(request, kod):
         request.session.pop(SESIJA_PLOCICA, None)
         return redirect("pristup:grob", kod=kod)
 
-    forma = GrobForm(request.POST or None)
+    if request.method == "POST":
+        # Svako slanje koraka 2 se broji (S-6), i ispravno i neispravno: korak se ne smije
+        # moći koristiti za isprobavanje mnogo adresa ili lozinki.
+        vrsta = NeuspjeliPokusaj.Vrsta.AKTIVACIJA_KORAK2
+        ip = ip_posjetitelja(request)
+        minuta = je_zakljucano(vrsta, kod, ip)
+        if minuta:
+            return odgovor_blokade(request, minuta)
+        zabiljezi_neuspjeh(vrsta, kod, ip)
+
+    forma = GrobForm(request.POST or None, kod=kod)
     if request.method == "POST" and forma.is_valid():
         podaci = forma.cleaned_data
         try:
-            grob, novi_korisnik = aktiviraj_plocicu(
+            grob, _novi_korisnik = aktiviraj_plocicu(
                 stanje["plocica_id"],
                 naziv=podaci["naziv"],
                 oznaka_grobnog_mjesta=podaci["oznaka_grobnog_mjesta"],
                 vlasnik_ime=podaci["vlasnik_ime"],
                 email=podaci["email"],
                 lozinka=podaci["lozinka"],
-                prijavljeni_korisnik=request.user if request.user.is_authenticated else None,
             )
         except VecAktivirana:
             request.session.pop(SESIJA_PLOCICA, None)
             return redirect("pristup:grob", kod=kod)
-        except NedopustenaAdresa:
-            forma.add_error("email", _("Ovu adresu nije moguće koristiti. Upišite drugu e-mail adresu."))
-            kontekst = {"kod": kod, "forma": forma, "korak": 2, "ukupno_koraka": UKUPNO_KORAKA}
-            return render(request, "aktivacija/korak_grob.html", kontekst)
 
-        korisnik = grob.kontakt_za_prijavu
-        if novi_korisnik:
-            # Novi račun postoji samo zbog ovog groba, pa osobu odmah prijavljujemo (OP-5).
-            # U POSTOJEĆI račun ne prijavljujemo: inače bi svatko s aktivacijskim kodom
-            # upisom tuđe adrese ušao u tuđi račun. Ta osoba dobiva e-mail, a čarobnjak
-            # se nastavlja preko oznake u sesiji. (Servis usput odjavljuje stare prijave
-            # tog računa, vidi aktivacija/servis.py.)
-            prijavi(request, korisnik, backend="django.contrib.auth.backends.ModelBackend")
+        # Nakon aktivacije nitko se ne prijavljuje automatski (S-6), ni u novi račun: inače
+        # bi se po ishodu vidjelo je li adresa već imala račun. U postojeći račun ionako ne
+        # smijemo prijaviti (svatko s aktivacijskim kodom ušao bi upisom tuđe adrese u tuđi
+        # račun). Čarobnjak se nastavlja preko oznake u sesiji, a za uređivanje kasnije
+        # osoba otvara link iz e-maila.
         request.session.pop(SESIJA_PLOCICA, None)
-        request.session[SESIJA_GROB] = {"grob_id": grob.pk, "vrijeme": time.time()}
-        posalji_dobrodoslicu(request, grob)
+        request.session[SESIJA_GROB] = {"grob_id": grob.pk, "vrijeme": time.time(), "email": podaci["email"]}
+        # Dobrodošlica ide na upisanu adresu, i kad grob čeka kontakt (S-6: isti ishod).
+        posalji_dobrodoslicu(request, grob, podaci["email"])
 
         odgovor = redirect("aktivacija:pokojnik", kod=kod)
         dodijeli_pristup(odgovor, grob)  # uređaj koji je postavio lozinku ne mora je upisivati
@@ -156,7 +157,7 @@ def korak_grob(request, kod):
     return render(request, "aktivacija/korak_grob.html", kontekst)
 
 
-def posalji_dobrodoslicu(request, grob):
+def posalji_dobrodoslicu(request, grob, email):
     kontekst = {
         "naziv_groba": grob.naziv,
         "link_groba": request.build_absolute_uri(
@@ -170,7 +171,7 @@ def posalji_dobrodoslicu(request, grob):
             _("Pločica je aktivirana: %(naziv)s") % {"naziv": " ".join(grob.naziv.split())},
             render_to_string("emailovi/aktivacija.txt", kontekst),
             None,
-            [grob.kontakt_za_prijavu.email],
+            [email],
         )
     except Exception:
         log.exception("Slanje e-maila dobrodošlice nije uspjelo.")
@@ -239,10 +240,17 @@ def korak_slike(request, grob):
 
 @nastavak_aktivacije
 def gotovo(request, grob):
+    stanje = request.session.get(SESIJA_GROB)
+    if _svjeze(stanje) and stanje.get("grob_id") == grob.pk and stanje.get("email"):
+        # Upisana adresa, a ne kontakt iz baze: grob kojem je upisana nedopuštena adresa
+        # ima kontakt na čekanju, a to osoba u čarobnjaku ne smije vidjeti (S-6).
+        email = stanje["email"]
+    else:
+        email = grob.kontakt_za_prijavu.email
     kontekst = {
         "kod": grob.plocica.kod,
         "grob": grob,
-        "email": grob.kontakt_za_prijavu.email,
-        "prijavljen": request.user.pk == grob.kontakt_za_prijavu_id,
+        "email": email,
+        "prijavljen": request.user.is_authenticated and request.user.pk == grob.kontakt_za_prijavu_id,
     }
     return render(request, "aktivacija/gotovo.html", kontekst)
