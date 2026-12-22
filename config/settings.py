@@ -294,6 +294,15 @@ LOGGING = {
         "django.request": {"handlers": ["greske_u_izlaz"], "level": "ERROR"},
     },
 }
+# Ulazi administratora u tuđi grob (P-35) i izvozi (P-36) idu u izlaz i lokalno,
+# kroz isti filtar. U testovima se ne ispisuju.
+LOGGING["handlers"]["zapisi_u_izlaz"] = {
+    "class": "logging.StreamHandler" if "test" not in sys.argv[1:2] else "logging.NullHandler",
+    "level": "INFO",
+    "filters": ["bez_tokena"],
+}
+for _zapisnik in ("vlasnik.dozvole", "jezgra.izvoz"):
+    LOGGING["loggers"][_zapisnik] = {"handlers": ["zapisi_u_izlaz"], "level": "INFO", "propagate": False}
 
 
 # QR kodovi: početak linka na pločici, VELIKIM slovima (odluka 18).
