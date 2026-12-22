@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# Ulaz u javni demo (/demo/, samo uz DEMO_ULAZ=True).                                          #}
+{# Varijable: demo_pripremljen (bool), grob (Grob ili None), kod_groba (str),                    #}
+{#   lozinka (str: demo lozinka, prazno ako je ne znamo), neaktivirana ((kod, aktivacijski kod) #}
+{#   ili None), messages (automatski). Gumbi su POST forme s csrf_token.                          #}
+
+{% block naslov %}{% translate "Demo" %}{% endblock %}
+
+{% block sadrzaj %}
+<div class="p-6 space-y-6 text-lg">
+  <h1 class="text-2xl font-semibold">{% translate "Isprobajte Vječnu spomen" %}</h1>
+  {% include "vlasnik/_poruke.html" %}
+  <p>{% translate "Ovo je demo. Sve osobe, grobovi, slike i poruke su izmišljeni. Demo se svako jutro vraća na početno stanje." %}</p>
+
+  {% if not demo_pripremljen %}
+    <p>{% translate "Demo trenutačno nije pripremljen. Pokušajte malo kasnije." %}</p>
+  {% else %}
+    <section class="space-y-2 rounded-lg border p-4">
+      <h2 class="text-xl font-semibold">{% translate "1. Posjetitelj groba" %}</h2>
+      <p>{% translate "Ovo vidi osoba koja na grobu skenira QR kod." %}</p>
+      <p><a class="underline" href="{% url 'pristup:grob' kod=kod_groba %}">{{ grob.naziv }}</a></p>
+      {% if lozinka %}
+        <p>{% translate "Lozinka groba:" %} <code class="font-mono font-semibold">{{ lozinka }}</code></p>
+      {% endif %}
+    </section>
+
+    <section class="space-y-3 rounded-lg border p-4">
+      <h2 class="text-xl font-semibold">{% translate "2. Obitelj koja vodi profil" %}</h2>
+      <p>{% translate "Uređivanje pokojnika, odobravanje poruka i postavke groba. U demou nije moguće dodavati slike i video ni slati e-mailove." %}</p>
+      <form method="post" action="{% url 'demo_ulaz:vlasnik' %}">
+        {% csrf_token %}
+        <button class="w-full rounded-lg bg-gray-900 px-5 py-3 text-lg text-white" type="submit">{% translate "Uđi kao demo vlasnik" %}</button>
+      </form>
+    </section>
+
+    <section class="space-y-3 rounded-lg border p-4">
+      <h2 class="text-xl font-semibold">{% translate "3. Uprava groblja (partner)" %}</h2>
+      <p>{% translate "Pločice na zalihi i mjesečni izvještaj o aktivacijama, bez imena pokojnika." %}</p>
+      <form method="post" action="{% url 'demo_ulaz:partner' %}">
+        {% csrf_token %}
+        <button class="w-full rounded-lg bg-gray-900 px-5 py-3 text-lg text-white" type="submit">{% translate "Uđi kao demo partner" %}</button>
+      </form>
+    </section>
+
+    <section class="space-y-2 rounded-lg border p-4">
+      <h2 class="text-xl font-semibold">{% translate "4. Aktivacija nove pločice" %}</h2>
+      {% if neaktivirana %}
+        <p>{% translate "Ovako obitelj aktivira pločicu koju je kupila." %}</p>
+        <p><a class="underline" href="{% url 'pristup:grob' kod=neaktivirana.0 %}">{% translate "Neaktivirana demo pločica" %}</a></p>
+        <p>{% translate "Aktivacijski kod:" %} <code class="font-mono font-semibold">{{ neaktivirana.1 }}</code></p>
+        <p class="text-base">{% translate "Upišite e-mail adresu na koju ne smeta poruka dobrodošlice." %}</p>
+      {% else %}
+        <p>{% translate "Sve demo pločice su danas već aktivirane. Sutra ujutro opet su slobodne." %}</p>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

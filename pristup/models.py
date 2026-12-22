@@ -53,6 +53,7 @@ class NeuspjeliPokusaj(models.Model):
         PORUKA = "poruka", _("poruka u knjizi sjećanja")  # P-33
         PRIJAVA_SADRZAJA = "prijava_sadrzaja", _("prijava sadržaja")  # P-34
         ADMIN = "admin", _("prijava u administraciju")  # sigurnosni pregled, S-2
+        DEMO_ULAZ = "demo_ulaz", _("ulaz u javni demo")  # demo_ulaz: broji se svaki ulaz
 
     vrsta = models.CharField(_("vrsta"), max_length=20, choices=Vrsta.choices)
     cilj = models.CharField(_("cilj"), max_length=50, help_text=_("ID groba, kod pločice ili otisak e-mail adrese"))

@@ -1,0 +1,9 @@
+{% load i18n %}
+{# Traka na vrhu svake stranice dok je prijavljen demo račun (demo_ulaz.konteksti.demo_traka). #}
+{# Varijable: nema (uključuje je base.html kad je demo_traka True).                            #}
+<div class="border-b bg-yellow-100 px-6 py-2 text-base" role="note">
+  <p>
+    {% translate "Ovo je demo s izmišljenim podacima." %}
+    <a class="underline" href="{% url 'demo_ulaz:ulaz' %}">{% translate "Natrag na početak demoa" %}</a>
+  </p>
+</div>

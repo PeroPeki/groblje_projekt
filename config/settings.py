@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "vlasnik",
     "aktivacija",
     "partneri",
+    "demo_ulaz",
 ]
 
 MIDDLEWARE = [
@@ -58,6 +59,8 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_htmx.middleware.HtmxMiddleware",
+    # Javni demo: u demo grobovima nema uploada, e-mailova ni radnji koje bi ga pokvarile.
+    "demo_ulaz.middleware.DemoZastitaMiddleware",
 ]
 
 # Sigurnosna zaglavlja (P-15). Ovo su i Djangove zadane vrijednosti; ovdje su
@@ -79,6 +82,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "demo_ulaz.konteksti.demo_traka",
             ],
         },
     },
@@ -248,6 +252,9 @@ OGRANICENJA_POKUSAJA = {
     # Prijava u /admin/ (sigurnosni pregled, S-2): 5 pogrešnih s iste IP adrese za isto ime
     # u 15 minuta, 10 s iste adrese za bilo koja imena, 20 za isto ime s bilo koje adrese u sat.
     "admin": {"po_ip": (5, 15), "po_cilju": (20, 60), "po_ip_ukupno": (10, 15)},
+    # Gumbi na /demo/ (demo_ulaz): broji se svaki ulaz. S jedne IP adrese 10 u 15 minuta
+    # (za oba demo računa zajedno), a u jedan demo račun najviše 300 ulaza na sat.
+    "demo_ulaz": {"po_ip": (10, 15), "po_cilju": (300, 60), "po_ip_ukupno": (10, 15)},
 }
 
 # Na hostingu je aplikacija iza posrednika (proxyja), pa se IP adresa posjetitelja
@@ -357,3 +364,13 @@ else:
             "BACKEND": "django.core.mail.backends.console.EmailBackend",
         },
     }
+
+
+# Javni demo (demo_ulaz): stranica /demo/ s lozinkom demo groba i gumbima za ulaz kao
+# demo vlasnik ili demo partner, bez e-maila. Uključuje se samo na demo poslužitelju.
+# Kad je False, /demo/ ne postoji (404), a dnevno vraćanje demoa ne radi ništa.
+DEMO_ULAZ = env.bool("DEMO_ULAZ", default=False)
+if "test" in sys.argv[1:2]:
+    DEMO_ULAZ = False  # testovi ga uključuju sami (override_settings), neovisno o .env
+# Koliko traje prijava kroz demo ulaz (ne 30 dana kao prijava linkom).
+DEMO_PRIJAVA_SEKUNDI = 2 * 3600

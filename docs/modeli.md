@@ -108,6 +108,10 @@ Ista evidencija broji i poslane linkove za prijavu (vrsta `prijava`, najviše 3 
 e-mail u 15 minuta). Kao cilj se sprema otisak adrese s ključem (HMAC), a ne sama adresa. S jedne IP adrese
 prolazi najviše 10 zahtjeva u 15 minuta.
 
+Vrsta `demo_ulaz` broji ulaze kroz gumbe na `/demo/` (aplikacija `demo_ulaz`, samo uz
+`DEMO_ULAZ=True`): cilj je uloga (`vlasnik` ili `partner`), a granice su 10 ulaza s iste IP
+adrese u 15 minuta (za obje uloge zajedno) i 300 u isti demo račun u sat vremena.
+
 Vrsta `admin` broji pogrešne prijave u `/admin/login/` (sigurnosni pregled, S-2): cilj je
 otisak korisničkog imena s ključem, a granice su 5 s iste IP adrese za isto ime u 15 minuta,
 10 s iste adrese za bilo koja imena u 15 minuta i 20 za isto ime u sat vremena.
