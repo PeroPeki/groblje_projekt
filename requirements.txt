@@ -20,7 +20,7 @@ psycopg==3.3.8
 python-dateutil==4.0.0
 s3transfer==0.19.5
 segno==1.6.6
-semver==3.1.0
+semver==3.2.2
 sqlparse==0.6.1
 tzdata==2026.6
 urllib3==2.8.1
